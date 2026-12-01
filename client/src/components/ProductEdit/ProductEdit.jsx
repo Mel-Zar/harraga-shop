@@ -1,6 +1,19 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { DndContext, PointerSensor, KeyboardSensor, closestCenter, useSensor, useSensors } from "@dnd-kit/core";
-import { SortableContext, useSortable, arrayMove, rectSortingStrategy, sortableKeyboardCoordinates } from "@dnd-kit/sortable";
+import {
+    DndContext,
+    PointerSensor,
+    KeyboardSensor,
+    closestCenter,
+    useSensor,
+    useSensors,
+} from "@dnd-kit/core";
+import {
+    SortableContext,
+    useSortable,
+    arrayMove,
+    rectSortingStrategy,
+    sortableKeyboardCoordinates,
+} from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 
 import { toast } from "react-toastify";
@@ -12,66 +25,52 @@ const MAX_IMAGES = 4;
 
 const MAX_CATEGORY_LEVELS = 20;
 
+// The parent CreateProduct page owns scroll restoration for the product card.
+// Keeping it in one place avoids competing scroll restorations during save.
+
 // Capitalize the first letter while preserving the rest of the user's chosen casing.
 const capitalizeFirstLetter = (value) =>
-    value.replace(/^(\s*)(\p{L})/u, (_, whitespace, character) =>
-        whitespace + character.toLocaleUpperCase()
+    value.replace(
+        /^(\s*)(\p{L})/u,
+        (_, whitespace, character) => whitespace + character.toLocaleUpperCase(),
     );
 
 function Section({ title, description, children }) {
-
     return (
-
         <section>
-
             <div>
-
                 <h3>{title}</h3>
 
-                {description && (
-
-                    <p>
-
-                        {description}
-
-                    </p>
-
-                )}
-
+                {description && <p>{description}</p>}
             </div>
 
             {children}
-
         </section>
-
     );
-
 }
 
 function Field({ label, required, help, children }) {
-
     return (
-
         <label>
-
             <span>
-
                 {label} {required && <span>*</span>}
-
             </span>
 
             {children}
 
             {help && <span>{help}</span>}
-
         </label>
-
     );
-
 }
 
 // Custom accessible dropdowns matching ProductForm's silver listbox controls.
-function ProductEditSelect({ value, onChange, options, ariaLabel, variant = "default" }) {
+function ProductEditSelect({
+    value,
+    onChange,
+    options,
+    ariaLabel,
+    variant = "default",
+}) {
     const [isOpen, setIsOpen] = useState(false);
     const [activeIndex, setActiveIndex] = useState(0);
     const dropdownRef = useRef(null);
@@ -79,7 +78,10 @@ function ProductEditSelect({ value, onChange, options, ariaLabel, variant = "def
     const optionRefs = useRef([]);
     const id = useId();
 
-    const selectedIndex = Math.max(0, options.findIndex((option) => option.value === value));
+    const selectedIndex = Math.max(
+        0,
+        options.findIndex((option) => option.value === value),
+    );
     const activeOptionId = `${id}-option-${activeIndex}`;
     const listboxId = `${id}-listbox`;
     const selectedOption = options[selectedIndex] || options[0];
@@ -104,7 +106,8 @@ function ProductEditSelect({ value, onChange, options, ariaLabel, variant = "def
     }, [isOpen]);
 
     useEffect(() => {
-        if (isOpen) optionRefs.current[activeIndex]?.scrollIntoView?.({ block: "nearest" });
+        if (isOpen)
+            optionRefs.current[activeIndex]?.scrollIntoView?.({ block: "nearest" });
     }, [activeIndex, isOpen]);
 
     const openMenu = () => {
@@ -125,9 +128,11 @@ function ProductEditSelect({ value, onChange, options, ariaLabel, variant = "def
                 openMenu();
                 return;
             }
-            setActiveIndex((current) => event.key === "ArrowDown"
-                ? (current + 1) % options.length
-                : (current - 1 + options.length) % options.length);
+            setActiveIndex((current) =>
+                event.key === "ArrowDown"
+                    ? (current + 1) % options.length
+                    : (current - 1 + options.length) % options.length,
+            );
         } else if (event.key === "Enter" || event.key === " ") {
             event.preventDefault();
             if (!isOpen) openMenu();
@@ -162,12 +167,20 @@ function ProductEditSelect({ value, onChange, options, ariaLabel, variant = "def
                 onKeyDown={handleTriggerKeyDown}
             >
                 <span className="product-edit__select-trigger-copy">
-                    <span className="product-edit__select-current">{selectedOption?.label}</span>
+                    <span className="product-edit__select-current">
+                        {selectedOption?.label}
+                    </span>
                     {selectedOption?.description && (
-                        <span className="product-edit__select-caption">{selectedOption.description}</span>
+                        <span className="product-edit__select-caption">
+                            {selectedOption.description}
+                        </span>
                     )}
                 </span>
-                <svg className="product-edit__select-chevron" viewBox="0 0 20 20" aria-hidden="true">
+                <svg
+                    className="product-edit__select-chevron"
+                    viewBox="0 0 20 20"
+                    aria-hidden="true"
+                >
                     <path d="m5 7.5 5 5 5-5" />
                 </svg>
             </button>
@@ -184,12 +197,16 @@ function ProductEditSelect({ value, onChange, options, ariaLabel, variant = "def
                         <button
                             id={`${id}-option-${index}`}
                             key={option.value}
-                            ref={(element) => { optionRefs.current[index] = element; }}
+                            ref={(element) => {
+                                optionRefs.current[index] = element;
+                            }}
                             className={[
                                 "product-edit__select-option",
                                 option.value === value ? "is-selected" : "",
                                 index === activeIndex ? "is-active" : "",
-                            ].filter(Boolean).join(" ")}
+                            ]
+                                .filter(Boolean)
+                                .join(" ")}
                             type="button"
                             role="option"
                             aria-selected={option.value === value}
@@ -198,18 +215,27 @@ function ProductEditSelect({ value, onChange, options, ariaLabel, variant = "def
                             onClick={() => chooseOption(option)}
                         >
                             {variant === "status" && (
-                                <span className="product-edit__select-indicator" aria-hidden="true">
+                                <span
+                                    className="product-edit__select-indicator"
+                                    aria-hidden="true"
+                                >
                                     {option.value === value ? "✓" : ""}
                                 </span>
                             )}
                             <span className="product-edit__select-option-copy">
-                                <span className="product-edit__select-option-label">{option.label}</span>
+                                <span className="product-edit__select-option-label">
+                                    {option.label}
+                                </span>
                                 {option.description && (
-                                    <span className="product-edit__select-option-description">{option.description}</span>
+                                    <span className="product-edit__select-option-description">
+                                        {option.description}
+                                    </span>
                                 )}
                             </span>
                             {variant !== "status" && option.value === value && (
-                                <span className="product-edit__select-check" aria-hidden="true">✓</span>
+                                <span className="product-edit__select-check" aria-hidden="true">
+                                    ✓
+                                </span>
                             )}
                         </button>
                     ))}
@@ -219,21 +245,33 @@ function ProductEditSelect({ value, onChange, options, ariaLabel, variant = "def
     );
 }
 
-const TARGET_GROUP_OPTIONS = ["Unisex", "Men", "Women", "Kids", "Baby"].map((value) => ({
-    value,
-    label: value,
-}));
+const TARGET_GROUP_OPTIONS = ["Unisex", "Men", "Women", "Kids", "Baby"].map(
+    (value) => ({
+        value,
+        label: value,
+    }),
+);
 
 const PUBLICATION_STATUS_OPTIONS = [
-    { value: "draft", label: "Draft — not published yet", description: "Only visible to administrators" },
-    { value: "published", label: "Published — visible in the store", description: "Customers can view this product" },
+    {
+        value: "draft",
+        label: "Draft — not published yet",
+        description: "Only visible to administrators",
+    },
+    {
+        value: "published",
+        label: "Published — visible in the store",
+        description: "Customers can view this product",
+    },
 ];
 
 // Number input with the same compact silver up/down arrows as ProductForm.
 function NumberField({ value, onChange, min = 0, step = 1, ...inputProps }) {
     const changeBy = (direction) => {
         const current = value === "" ? Number(min) || 0 : Number(value);
-        const precision = String(step).includes(".") ? String(step).split(".")[1].length : 0;
+        const precision = String(step).includes(".")
+            ? String(step).split(".")[1].length
+            : 0;
         const next = Math.max(Number(min) || 0, current + direction * Number(step));
         onChange(Number(next.toFixed(precision)).toString());
     };
@@ -275,7 +313,13 @@ function NumberField({ value, onChange, min = 0, step = 1, ...inputProps }) {
     );
 }
 
-function SortableProductImage({ entry, index, getImageSource, onRemove, productName }) {
+function SortableProductImage({
+    entry,
+    index,
+    getImageSource,
+    onRemove,
+    productName,
+}) {
     const {
         attributes,
         listeners,
@@ -303,11 +347,14 @@ function SortableProductImage({ entry, index, getImageSource, onRemove, productN
                 "product-edit__sortable-image",
                 isMainImage ? "is-main-image" : "",
                 isDragging ? "is-dragging" : "",
-            ].filter(Boolean).join(" ")}
+            ]
+                .filter(Boolean)
+                .join(" ")}
         >
             <div className="product-edit__sortable-image-preview">
                 <span className="product-edit__image-position">
-                    Bild {index + 1}{isMainImage ? " · Huvudbild" : ""}
+                    Image {index + 1}
+                    {isMainImage ? " · Main image" : ""}
                 </span>
                 {imageUrl && (
                     <img
@@ -325,21 +372,22 @@ function SortableProductImage({ entry, index, getImageSource, onRemove, productN
                 className="product-edit__image-remove"
                 type="button"
                 onClick={() => onRemove(entry)}
-                aria-label={`Ta bort bild ${index + 1}`}
+                aria-label={`Remove image ${index + 1}`}
             >
-                Ta bort
+                Remove
             </button>
         </div>
     );
 }
 
 function ProductEdit({ product, onSave, onCancel }) {
-
     const [name, setName] = useState(product?.name || "");
 
     const [description, setDescription] = useState(product?.description || "");
 
-    const [shortDescription, setShortDescription] = useState(product?.shortDescription || "");
+    const [shortDescription, setShortDescription] = useState(
+        product?.shortDescription || "",
+    );
 
     const [brand, setBrand] = useState(product?.brand || "");
 
@@ -349,23 +397,37 @@ function ProductEdit({ product, onSave, onCancel }) {
 
     const [price, setPrice] = useState(product?.price ?? "");
 
-    const [compareAtPrice, setCompareAtPrice] = useState(product?.compareAtPrice ?? "");
+    const [compareAtPrice, setCompareAtPrice] = useState(
+        product?.compareAtPrice ?? "",
+    );
 
     const [costPrice, setCostPrice] = useState(product?.costPrice ?? "");
 
     const [stock, setStock] = useState(String(product?.stock ?? 0));
 
-    const [lowStockThreshold, setLowStockThreshold] = useState(String(product?.lowStockThreshold ?? 5));
+    const [lowStockThreshold, setLowStockThreshold] = useState(
+        String(product?.lowStockThreshold ?? 5),
+    );
 
-    const [categoryLevels, setCategoryLevels] = useState(Array.isArray(product?.categoryPath) && product.categoryPath.length ? product.categoryPath : [product?.category || ""]);
+    const [categoryLevels, setCategoryLevels] = useState(
+        Array.isArray(product?.categoryPath) && product.categoryPath.length
+            ? product.categoryPath
+            : [product?.category || ""],
+    );
 
-    const [tags, setTags] = useState(Array.isArray(product?.tags) ? product.tags.join(", ") : "");
+    const [tags, setTags] = useState(
+        Array.isArray(product?.tags) ? product.tags.join(", ") : "",
+    );
 
-    const [sizes, setSizes] = useState(Array.isArray(product?.sizes) ? product.sizes : []);
+    const [sizes, setSizes] = useState(
+        Array.isArray(product?.sizes) ? product.sizes : [],
+    );
 
     const [customSize, setCustomSize] = useState(product?.customSize || "");
 
-    const [colors, setColors] = useState(Array.isArray(product?.colors) ? product.colors : []);
+    const [colors, setColors] = useState(
+        Array.isArray(product?.colors) ? product.colors : [],
+    );
 
     const [customColor, setCustomColor] = useState(product?.customColor || "");
 
@@ -373,7 +435,9 @@ function ProductEdit({ product, onSave, onCancel }) {
 
     const [fit, setFit] = useState(product?.fit || "");
 
-    const [targetGroup, setTargetGroup] = useState(product?.targetGroup || "Unisex");
+    const [targetGroup, setTargetGroup] = useState(
+        product?.targetGroup || "Unisex",
+    );
 
     const [weight, setWeight] = useState(product?.weight ?? "");
 
@@ -383,23 +447,39 @@ function ProductEdit({ product, onSave, onCancel }) {
 
     const [height, setHeight] = useState(product?.dimensions?.height ?? "");
 
-    const [shippingClass, setShippingClass] = useState(product?.shippingClass || "");
+    const [shippingClass, setShippingClass] = useState(
+        product?.shippingClass || "",
+    );
 
-    const [status, setStatus] = useState(product?.status || (product?.isActive ? "published" : "draft"));
+    const [status, setStatus] = useState(
+        product?.status || (product?.isActive ? "published" : "draft"),
+    );
 
-    const [featured, setFeatured] = useState(Boolean(product?.isFeatured ?? product?.featured));
+    const [featured, setFeatured] = useState(
+        Boolean(product?.isFeatured ?? product?.featured),
+    );
 
-    const [allowBackorders, setAllowBackorders] = useState(Boolean(product?.allowBackorders));
+    const [allowBackorders, setAllowBackorders] = useState(
+        Boolean(product?.allowBackorders),
+    );
 
     const [seoTitle, setSeoTitle] = useState(product?.seoTitle || "");
 
-    const [metaDescription, setMetaDescription] = useState(product?.metaDescription || "");
+    const [metaDescription, setMetaDescription] = useState(
+        product?.metaDescription || "",
+    );
 
     const [slug, setSlug] = useState(product?.slug || "");
 
     const [images, setImages] = useState([]);
 
-    const [existingImages, setExistingImages] = useState(Array.isArray(product?.images) && product.images.length ? product.images : (product?.image ? [product.image] : []));
+    const [existingImages, setExistingImages] = useState(
+        Array.isArray(product?.images) && product.images.length
+            ? product.images
+            : product?.image
+                ? [product.image]
+                : [],
+    );
 
     const [removedImages, setRemovedImages] = useState([]);
 
@@ -407,9 +487,12 @@ function ProductEdit({ product, onSave, onCancel }) {
 
     // Keeps existing and newly uploaded images in one sortable display order.
     const [imageOrder, setImageOrder] = useState(() => {
-        const initialImages = Array.isArray(product?.images) && product.images.length
-            ? product.images
-            : (product?.image ? [product.image] : []);
+        const initialImages =
+            Array.isArray(product?.images) && product.images.length
+                ? product.images
+                : product?.image
+                    ? [product.image]
+                    : [];
         return initialImages.map((url, index) => ({
             id: `existing-${index}`,
             type: "existing",
@@ -451,7 +534,11 @@ function ProductEdit({ product, onSave, onCancel }) {
         setCostPrice(product.costPrice ?? "");
         setStock(String(product.stock ?? 0));
         setLowStockThreshold(String(product.lowStockThreshold ?? 5));
-        setCategoryLevels(Array.isArray(product.categoryPath) && product.categoryPath.length ? product.categoryPath : [product.category || ""]);
+        setCategoryLevels(
+            Array.isArray(product.categoryPath) && product.categoryPath.length
+                ? product.categoryPath
+                : [product.category || ""],
+        );
         setTags(Array.isArray(product.tags) ? product.tags.join(", ") : "");
         setSizes(Array.isArray(product.sizes) ? product.sizes : []);
         setCustomSize(product.customSize || "");
@@ -471,15 +558,20 @@ function ProductEdit({ product, onSave, onCancel }) {
         setSeoTitle(product.seoTitle || "");
         setMetaDescription(product.metaDescription || "");
         setSlug(product.slug || "");
-        const initialImages = Array.isArray(product.images) && product.images.length
-            ? product.images
-            : (product.image ? [product.image] : []);
+        const initialImages =
+            Array.isArray(product.images) && product.images.length
+                ? product.images
+                : product.image
+                    ? [product.image]
+                    : [];
         setExistingImages(initialImages);
-        setImageOrder(initialImages.map((url, index) => ({
-            id: `existing-${index}`,
-            type: "existing",
-            url,
-        })));
+        setImageOrder(
+            initialImages.map((url, index) => ({
+                id: `existing-${index}`,
+                type: "existing",
+                url,
+            })),
+        );
         setRemovedImages([]);
         setImages([]);
         setImagePreviews([]);
@@ -488,81 +580,60 @@ function ProductEdit({ product, onSave, onCancel }) {
     }, [product]);
 
     const updateCategoryLevel = (index, value) => {
-
         setCategoryLevels((previous) =>
-
-            previous.map((category, i) => (i === index ? value : category))
-
+            previous.map((category, i) => (i === index ? value : category)),
         );
-
     };
 
     const addCategoryLevel = () => {
-
         if (categoryLevels.length >= MAX_CATEGORY_LEVELS) {
-
             toast.error(`Maximum ${MAX_CATEGORY_LEVELS} category levels allowed.`);
 
             return;
-
         }
 
         if (!categoryLevels[categoryLevels.length - 1].trim()) {
-
             toast.error("Fill in the current category first.");
 
             return;
-
         }
 
         setCategoryLevels((previous) => [...previous, ""]);
-
     };
 
     const removeCategoryLevel = (index) => {
-
         setCategoryLevels((previous) =>
-
-            previous.length === 1 ? [""] : previous.filter((_, i) => i !== index)
-
+            previous.length === 1 ? [""] : previous.filter((_, i) => i !== index),
         );
-
     };
 
     const handleImageChange = (event) => {
-
         const files = Array.from(event.target.files || []);
 
         if (!files.length) return;
 
         if (files.some((file) => !file.type.startsWith("image/"))) {
-
             toast.error("Only image files are allowed.");
 
             event.target.value = "";
 
             return;
-
         }
 
         if (images.length + files.length > MAX_IMAGES) {
-
             toast.error(`You can only upload ${MAX_IMAGES} images.`);
 
             event.target.value = "";
 
             return;
-
         }
 
         if (files.some((file) => file.size > 10 * 1024 * 1024)) {
-
             toast.error("Each image must be smaller than 10 MB.");
 
             event.target.value = "";
 
             return;
-
         }
 
         const newPreviews = files.map((file) => {
@@ -590,20 +661,19 @@ function ProductEdit({ product, onSave, onCancel }) {
         ]);
 
         event.target.value = "";
-
     };
 
     const handleRemoveImage = (index) => {
-
         const item = imagePreviews[index];
         if (item) {
             revokePreview(item.preview);
-            setImageOrder((previous) => previous.filter((entry) => entry.id !== item.id));
+            setImageOrder((previous) =>
+                previous.filter((entry) => entry.id !== item.id),
+            );
         }
 
         setImagePreviews((previous) => previous.filter((_, i) => i !== index));
         setImages((previous) => previous.filter((_, i) => i !== index));
-
     };
 
     // Match ProductGallery's URL handling so existing images resolve the same way in edit mode.
@@ -619,7 +689,11 @@ function ProductEdit({ product, onSave, onCancel }) {
             typeof image === "string"
                 ? image
                 : image && typeof image === "object"
-                    ? image.url || image.path || image.filename || image.secure_url || image.src
+                    ? image.url ||
+                    image.path ||
+                    image.filename ||
+                    image.secure_url ||
+                    image.src
                     : "";
 
         if (typeof rawValue !== "string" || !rawValue.trim()) return "";
@@ -637,7 +711,7 @@ function ProductEdit({ product, onSave, onCancel }) {
         }),
         useSensor(KeyboardSensor, {
             coordinateGetter: sortableKeyboardCoordinates,
-        })
+        }),
     );
 
     const handleImageDragEnd = ({ active, over }) => {
@@ -653,51 +727,61 @@ function ProductEdit({ product, onSave, onCancel }) {
 
     const handleRemoveOrderedImage = (entry) => {
         if (entry.type === "existing") {
-            setExistingImages((previous) => previous.filter((url) => url !== entry.url));
+            setExistingImages((previous) =>
+                previous.filter((url) => url !== entry.url),
+            );
             setRemovedImages((previous) => [...previous, entry.url]);
-            setImageOrder((previous) => previous.filter((item) => item.id !== entry.id));
+            setImageOrder((previous) =>
+                previous.filter((item) => item.id !== entry.id),
+            );
         } else {
-            const previewIndex = imagePreviews.findIndex((item) => item.id === entry.id);
+            const previewIndex = imagePreviews.findIndex(
+                (item) => item.id === entry.id,
+            );
             if (previewIndex !== -1) handleRemoveImage(previewIndex);
         }
     };
 
     const toggleListValue = (value, setter, current) => {
-
-        setter(current.includes(value) ? current.filter((item) => item !== value) : [...current, value]);
-
+        setter(
+            current.includes(value)
+                ? current.filter((item) => item !== value)
+                : [...current, value],
+        );
     };
 
     const handleSubmit = async (event) => {
-
         event.preventDefault();
 
         if (submittingRef.current || submitting) return;
 
         if (!name.trim()) return toast.error("Product name is required.");
 
-        if (!description.trim()) return toast.error("Full description is required.");
+        if (!description.trim())
+            return toast.error("Full description is required.");
 
-        if (name.trim().length > 200) return toast.error("Product name must be 200 characters or fewer.");
+        if (name.trim().length > 200)
+            return toast.error("Product name must be 200 characters or fewer.");
 
-        if (description.trim().length > 5000) return toast.error("Description must be 5000 characters or fewer.");
+        if (description.trim().length > 5000)
+            return toast.error("Description must be 5000 characters or fewer.");
 
         const categoryPath = categoryLevels.map((value) => value.trim());
 
         if (!categoryPath.length || categoryPath.some((value) => !value)) {
-
             return toast.error("Complete every category level.");
-
         }
 
-        if (categoryPath.length > MAX_CATEGORY_LEVELS || categoryPath.some((value) => value.length > 100)) {
-
-            return toast.error("Check category levels. Each level must be 100 characters or fewer.");
-
+        if (
+            categoryPath.length > MAX_CATEGORY_LEVELS ||
+            categoryPath.some((value) => value.length > 100)
+        ) {
+            return toast.error(
+                "Check category levels. Each level must be 100 characters or fewer.",
+            );
         }
 
         const numericFields = [
-
             ["Price", price, true],
 
             ["Compare-at price", compareAtPrice, false],
@@ -715,32 +799,30 @@ function ProductEdit({ product, onSave, onCancel }) {
             ["Width", width, false],
 
             ["Height", height, false],
-
         ];
 
         for (const [label, value, required] of numericFields) {
-
             if (value === "" && !required) continue;
 
             const number = Number(value);
 
             if (!Number.isFinite(number) || number < 0) {
-
                 return toast.error(`${label} must be a valid non-negative number.`);
-
             }
 
-            if (["Stock", "Low-stock threshold"].includes(label) && !Number.isInteger(number)) {
-
+            if (
+                ["Stock", "Low-stock threshold"].includes(label) &&
+                !Number.isInteger(number)
+            ) {
                 return toast.error(`${label} must be a whole number.`);
-
             }
-
         }
 
-        if (images.length + existingImages.length > MAX_IMAGES) return toast.error(`You can only keep or upload ${MAX_IMAGES} images.`);
+        if (images.length + existingImages.length > MAX_IMAGES)
+            return toast.error(`You can only keep or upload ${MAX_IMAGES} images.`);
 
-        if (images.length > MAX_IMAGES) return toast.error(`You can only upload ${MAX_IMAGES} images.`);
+        if (images.length > MAX_IMAGES)
+            return toast.error(`You can only upload ${MAX_IMAGES} images.`);
 
         const finalSlug = (slug.trim() || name.trim())
 
@@ -757,7 +839,6 @@ function ProductEdit({ product, onSave, onCancel }) {
         const formData = new FormData();
 
         const fields = {
-
             name: capitalizeFirstLetter(name.trim()),
 
             description: description.trim(),
@@ -772,7 +853,8 @@ function ProductEdit({ product, onSave, onCancel }) {
 
             price: String(Number(price)),
 
-            compareAtPrice: compareAtPrice === "" ? "" : String(Number(compareAtPrice)),
+            compareAtPrice:
+                compareAtPrice === "" ? "" : String(Number(compareAtPrice)),
 
             costPrice: costPrice === "" ? "" : String(Number(costPrice)),
 
@@ -786,7 +868,12 @@ function ProductEdit({ product, onSave, onCancel }) {
 
             subCategory: categoryPath[categoryPath.length - 1],
 
-            tags: JSON.stringify(tags.split(",").map((tag) => tag.trim()).filter(Boolean)),
+            tags: JSON.stringify(
+                tags
+                    .split(",")
+                    .map((tag) => tag.trim())
+                    .filter(Boolean),
+            ),
 
             sizes: JSON.stringify(sizes),
 
@@ -801,13 +888,11 @@ function ProductEdit({ product, onSave, onCancel }) {
             weight: weight === "" ? "" : String(Number(weight)),
 
             dimensions: JSON.stringify({
-
                 length: length === "" ? null : Number(length),
 
                 width: width === "" ? null : Number(width),
 
                 height: height === "" ? null : Number(height),
-
             }),
 
             shippingClass: shippingClass.trim(),
@@ -822,13 +907,17 @@ function ProductEdit({ product, onSave, onCancel }) {
 
             seoTitle: seoTitle.trim() || name.trim(),
 
-            metaDescription: metaDescription.trim() || shortDescription.trim() || description.trim().slice(0, 160),
+            metaDescription:
+                metaDescription.trim() ||
+                shortDescription.trim() ||
+                description.trim().slice(0, 160),
 
             slug: finalSlug,
-
         };
 
-        Object.entries(fields).forEach(([key, value]) => formData.append(key, value));
+        Object.entries(fields).forEach(([key, value]) =>
+            formData.append(key, value),
+        );
 
         formData.append("removedImages", JSON.stringify(removedImages));
 
@@ -838,9 +927,11 @@ function ProductEdit({ product, onSave, onCancel }) {
         const orderedNewImages = imageOrder
             .filter((entry) => entry.type === "new")
             .map((entry) => entry.file);
-        const imageOrderMetadata = imageOrder.map((entry) => entry.type === "existing"
-            ? { type: "existing", index: orderedExistingImages.indexOf(entry.url) }
-            : { type: "new", index: orderedNewImages.indexOf(entry.file) });
+        const imageOrderMetadata = imageOrder.map((entry) =>
+            entry.type === "existing"
+                ? { type: "existing", index: orderedExistingImages.indexOf(entry.url) }
+                : { type: "new", index: orderedNewImages.indexOf(entry.file) },
+        );
 
         formData.append("existingImages", JSON.stringify(orderedExistingImages));
         formData.append("imageOrder", JSON.stringify(imageOrderMetadata));
@@ -848,29 +939,24 @@ function ProductEdit({ product, onSave, onCancel }) {
         orderedNewImages.forEach((image) => formData.append("images", image));
 
         try {
-
             submittingRef.current = true;
             setSubmitting(true);
 
+            // CreateProduct restores the product card's exact viewport position
+            // after the edit form is replaced by the updated product card.
+            // CreateProduct also owns the single save success/error toast.
             await onSave(product._id, formData);
 
-            toast.success("Product updated successfully!");
-
         } catch (error) {
-
             console.error("PRODUCT EDIT SAVE ERROR:", error);
-
-            toast.error(error?.response?.data?.message || error?.message || "Could not update product.");
 
         } finally {
             submittingRef.current = false;
             setSubmitting(false);
         }
-
     };
 
     const addCustomSize = () => {
-
         const value = customSize.trim().toUpperCase();
 
         if (!value) return;
@@ -878,42 +964,61 @@ function ProductEdit({ product, onSave, onCancel }) {
         if (!sizes.includes(value)) setSizes((previous) => [...previous, value]);
 
         setCustomSize("");
-
     };
 
     const addCustomColor = () => {
-
-        const value = customColor.trim().toLowerCase().replace(/\b\w/g, (character) => character.toUpperCase());
+        const value = customColor
+            .trim()
+            .toLowerCase()
+            .replace(/\b\w/g, (character) => character.toUpperCase());
 
         if (!value) return;
 
         if (!colors.includes(value)) setColors((previous) => [...previous, value]);
 
         setCustomColor("");
-
     };
 
     const sizesOptions = ["XS", "S", "M", "L", "XL", "XXL", "XXXL", "One size"];
 
-    const colorsOptions = ["Black", "White", "Grey", "Navy", "Blue", "Red", "Green", "Beige", "Brown"];
+    const colorsOptions = [
+        "Black",
+        "White",
+        "Grey",
+        "Navy",
+        "Blue",
+        "Red",
+        "Green",
+        "Beige",
+        "Brown",
+    ];
 
     const stockNumber = Number(stock || 0);
     const thresholdNumber = Number(lowStockThreshold || 5);
-    const stockStatus = stockNumber <= 0
-        ? { text: "Out of Stock", className: "out-of-stock", icon: "🔴" }
-        : stockNumber <= thresholdNumber
-            ? { text: "Low Stock", className: "low-stock", icon: "🟡" }
-            : { text: "In Stock", className: "in-stock", icon: "🟢" };
+    const stockStatus =
+        stockNumber <= 0
+            ? { text: "Out of Stock", className: "out-of-stock", icon: "🔴" }
+            : stockNumber <= thresholdNumber
+                ? { text: "Low Stock", className: "low-stock", icon: "🟡" }
+                : { text: "In Stock", className: "in-stock", icon: "🟢" };
 
-    const categoryPath = categoryLevels.map((item) => item.trim()).filter(Boolean);
+    const categoryPath = categoryLevels
+        .map((item) => item.trim())
+        .filter(Boolean);
     const publicationStatus = status || "draft";
 
     return (
-        <form className="product-edit admin-product-card" onSubmit={handleSubmit} noValidate>
+        <form
+            className="product-edit admin-product-card"
+            onSubmit={handleSubmit}
+            noValidate
+        >
             {/* PRODUCT HEADER — same position and hierarchy as ProductCard */}
             <div className="admin-product-card__header">
                 <div className="product-edit__heading">
-                    <span className="admin-product-card__label">HARRAGA SHOP · CATALOG</span>
+                    <span className="admin-product-card__label">
+                        HARRAGA SHOP · CATALOG
+                    </span>
                     <Field label="Product name" required>
                         <input
                             value={name}
@@ -933,47 +1038,102 @@ function ProductEdit({ product, onSave, onCancel }) {
 
             {/* BASIC INFORMATION */}
             <div className="admin-product-card__basic-info">
+                <h4 className="admin-product-card__section-heading">Product Information</h4>
                 <Field label="Brand">
-                    <input value={brand} onChange={(e) => setBrand(e.target.value)} maxLength={100} placeholder="e.g. Harraga" />
+                    <input
+                        value={brand}
+                        onChange={(e) => setBrand(e.target.value)}
+                        maxLength={100}
+                        placeholder="e.g. Harraga"
+                    />
                 </Field>
                 <Field label="SKU / Product Code">
-                    <input value={sku} onChange={(e) => setSku(e.target.value.toUpperCase())} className="product-form__input-uppercase" maxLength={100} placeholder="e.g. HRG-TRK-001" />
+                    <input
+                        value={sku}
+                        onChange={(e) => setSku(e.target.value.toUpperCase())}
+                        className="product-form__input-uppercase"
+                        maxLength={100}
+                        placeholder="e.g. HRG-TRK-001"
+                    />
                 </Field>
                 <Field label="Barcode / EAN">
-                    <input value={barcode} onChange={(e) => setBarcode(e.target.value)} maxLength={100} placeholder="Optional" />
+                    <input
+                        value={barcode}
+                        onChange={(e) => setBarcode(e.target.value)}
+                        maxLength={100}
+                        placeholder="Optional"
+                    />
                 </Field>
             </div>
 
             {/* SHORT DESCRIPTION */}
             <div className="admin-product-card__description">
                 <span className="admin-product-card__label">Short Description</span>
-                <textarea value={shortDescription} onChange={(e) => setShortDescription(e.target.value)} maxLength={300} placeholder="A concise summary for product cards" />
+                <textarea
+                    value={shortDescription}
+                    onChange={(e) => setShortDescription(e.target.value)}
+                    maxLength={300}
+                    placeholder="A concise summary for product cards"
+                />
             </div>
 
             {/* FULL DESCRIPTION */}
             <div className="admin-product-card__description">
                 <span className="admin-product-card__label">Full Description *</span>
-                <textarea value={description} onChange={(e) => setDescription(e.target.value)} maxLength={5000} placeholder="Describe the product, fit, features and care instructions..." required />
+                <textarea
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    maxLength={5000}
+                    placeholder="Describe the product, fit, features and care instructions..."
+                    required
+                />
             </div>
 
             {/* PRICING */}
             <div className="admin-product-card__pricing">
+                <h4 className="admin-product-card__section-heading">Pricing</h4>
                 <Field label="Selling Price" required>
-                    <NumberField min="0" step="0.01" value={price} onChange={setPrice} placeholder="0.00" required />
+                    <NumberField
+                        min="0"
+                        step="0.01"
+                        value={price}
+                        onChange={setPrice}
+                        placeholder="0.00"
+                        required
+                    />
                 </Field>
                 <Field label="Original Price">
-                    <NumberField min="0" step="0.01" value={compareAtPrice} onChange={setCompareAtPrice} placeholder="0.00" />
+                    <NumberField
+                        min="0"
+                        step="0.01"
+                        value={compareAtPrice}
+                        onChange={setCompareAtPrice}
+                        placeholder="0.00"
+                    />
                 </Field>
                 <Field label="Purchase Cost">
-                    <NumberField min="0" step="0.01" value={costPrice} onChange={setCostPrice} placeholder="0.00" />
+                    <NumberField
+                        min="0"
+                        step="0.01"
+                        value={costPrice}
+                        onChange={setCostPrice}
+                        placeholder="0.00"
+                    />
                 </Field>
             </div>
 
             {/* CATEGORIES */}
             <div className="admin-product-card__categories">
+                <h4 className="admin-product-card__section-heading">Categories</h4>
                 <div className="admin-product-card__category-info">
                     <span className="admin-product-card__label">Main Category</span>
-                    <input value={categoryLevels[0] || ""} onChange={(e) => updateCategoryLevel(0, e.target.value)} maxLength={100} placeholder="Main category" required />
+                    <input
+                        value={categoryLevels[0] || ""}
+                        onChange={(e) => updateCategoryLevel(0, e.target.value)}
+                        maxLength={100}
+                        placeholder="Main category"
+                        required
+                    />
                 </div>
                 <div className="admin-product-card__category-path">
                     <span className="admin-product-card__label">Category Path</span>
@@ -981,67 +1141,209 @@ function ProductEdit({ product, onSave, onCancel }) {
                         {categoryLevels.map((category, index) => (
                             <div className="product-edit__category-level" key={index}>
                                 <span>{index + 1}.</span>
-                                <input value={category} onChange={(e) => updateCategoryLevel(index, e.target.value)} maxLength={100} placeholder={index === 0 ? "Main category" : `Category level ${index + 1}`} required />
-                                <button type="button" onClick={() => removeCategoryLevel(index)} aria-label={`Remove category level ${index + 1}`}>×</button>
+                                <input
+                                    value={category}
+                                    onChange={(e) => updateCategoryLevel(index, e.target.value)}
+                                    maxLength={100}
+                                    placeholder={
+                                        index === 0
+                                            ? "Main category"
+                                            : `Category level ${index + 1}`
+                                    }
+                                    required
+                                />
+                                <button
+                                    type="button"
+                                    onClick={() => removeCategoryLevel(index)}
+                                    aria-label={`Remove category level ${index + 1}`}
+                                >
+                                    ×
+                                </button>
                             </div>
                         ))}
-                        <button type="button" onClick={addCategoryLevel} disabled={categoryLevels.length >= MAX_CATEGORY_LEVELS}>+ Add subcategory</button>
+                        <button
+                            type="button"
+                            onClick={addCategoryLevel}
+                            disabled={categoryLevels.length >= MAX_CATEGORY_LEVELS}
+                        >
+                            + Add subcategory
+                        </button>
                     </div>
                     <div className="admin-product-card__breadcrumbs">
-                        {categoryPath.length ? categoryPath.map((category, index) => (
-                            <span className="admin-product-card__breadcrumb-item" key={`${category}-${index}`}>
-                                <span className={index === categoryPath.length - 1 ? "current" : ""}>{category}</span>
-                                {index < categoryPath.length - 1 && <span className="separator" aria-hidden="true">→</span>}
-                            </span>
-                        )) : <span>Uncategorized</span>}
+                        {categoryPath.length ? (
+                            categoryPath.map((category, index) => (
+                                <span
+                                    className="admin-product-card__breadcrumb-item"
+                                    key={`${category}-${index}`}
+                                >
+                                    <span
+                                        className={
+                                            index === categoryPath.length - 1 ? "current" : ""
+                                        }
+                                    >
+                                        {category}
+                                    </span>
+                                    {index < categoryPath.length - 1 && (
+                                        <span className="separator" aria-hidden="true">
+                                            →
+                                        </span>
+                                    )}
+                                </span>
+                            ))
+                        ) : (
+                            <span>Uncategorized</span>
+                        )}
                     </div>
                 </div>
             </div>
 
             {/* TAGS */}
             <div className="admin-product-card__tags">
-                <label className="admin-product-card__label" htmlFor="product-edit-tags">Product Tags</label>
-                <input id="product-edit-tags" value={tags} onChange={(e) => setTags(e.target.value)} placeholder="streetwear, new collection, sportswear" />
+                <label
+                    className="admin-product-card__label"
+                    htmlFor="product-edit-tags"
+                >
+                    Product Tags
+                </label>
+                <input
+                    id="product-edit-tags"
+                    value={tags}
+                    onChange={(e) => setTags(e.target.value)}
+                    placeholder="streetwear, new collection, sportswear"
+                />
                 <span className="product-edit__help">Separate tags with commas.</span>
                 <div className="admin-product-card__tag-list">
-                    {tags.split(",").map((tag) => tag.trim()).filter(Boolean).map((tag, index) => <span key={`${tag}-${index}`}>{tag}</span>)}
+                    {tags
+                        .split(",")
+                        .map((tag) => tag.trim())
+                        .filter(Boolean)
+                        .map((tag, index) => (
+                            <span key={`${tag}-${index}`}>{tag}</span>
+                        ))}
                 </div>
             </div>
 
             {/* SIZE AND COLOUR VARIANTS */}
             <div className="admin-product-card__variants">
+                <h4 className="admin-product-card__section-heading">Product Variants</h4>
                 <div>
                     <span className="admin-product-card__label">Available Sizes</span>
                     <div className="product-edit__choice-list">
                         {sizesOptions.map((size) => (
-                            <label key={size}><input type="checkbox" checked={sizes.includes(size)} onChange={() => toggleListValue(size, setSizes, sizes)} />{size}</label>
+                            <label key={size}>
+                                <input
+                                    type="checkbox"
+                                    checked={sizes.includes(size)}
+                                    onChange={() => toggleListValue(size, setSizes, sizes)}
+                                />
+                                {size}
+                            </label>
                         ))}
                     </div>
                     <div className="product-edit__custom-value">
-                        <input value={customSize} onChange={(e) => setCustomSize(e.target.value.toUpperCase())} className="product-form__input-uppercase" placeholder="Add custom size" onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addCustomSize(); } }} />
-                        <button type="button" onClick={addCustomSize}>Add</button>
+                        <input
+                            value={customSize}
+                            onChange={(e) => setCustomSize(e.target.value.toUpperCase())}
+                            className="product-form__input-uppercase"
+                            placeholder="Add custom size"
+                            onKeyDown={(e) => {
+                                if (e.key === "Enter") {
+                                    e.preventDefault();
+                                    addCustomSize();
+                                }
+                            }}
+                        />
+                        <button type="button" onClick={addCustomSize}>
+                            Add
+                        </button>
                     </div>
                     <div className="admin-product-card__variant-list">
-                        {sizes.filter((size) => !sizesOptions.includes(size)).map((size) => <button type="button" key={size} onClick={() => setSizes((previous) => previous.filter((item) => item !== size))}>{size} ×</button>)}
+                        {sizes
+                            .filter((size) => !sizesOptions.includes(size))
+                            .map((size) => (
+                                <button
+                                    type="button"
+                                    key={size}
+                                    onClick={() =>
+                                        setSizes((previous) =>
+                                            previous.filter((item) => item !== size),
+                                        )
+                                    }
+                                >
+                                    {size} ×
+                                </button>
+                            ))}
                     </div>
                 </div>
                 <div>
                     <span className="admin-product-card__label">Available Colours</span>
                     <div className="product-edit__choice-list">
                         {colorsOptions.map((color) => (
-                            <label key={color}><input type="checkbox" checked={colors.includes(color)} onChange={() => toggleListValue(color, setColors, colors)} />{color}</label>
+                            <label key={color}>
+                                <input
+                                    type="checkbox"
+                                    checked={colors.includes(color)}
+                                    onChange={() => toggleListValue(color, setColors, colors)}
+                                />
+                                {color}
+                            </label>
                         ))}
                     </div>
                     <div className="product-edit__custom-value">
-                        <input value={customColor} onChange={(e) => setCustomColor(e.target.value.toLowerCase().replace(/\b\w/g, (character) => character.toUpperCase()))} className="product-form__input-capitalize" placeholder="Add custom colour" onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addCustomColor(); } }} />
-                        <button type="button" onClick={addCustomColor}>Add</button>
+                        <input
+                            value={customColor}
+                            onChange={(e) =>
+                                setCustomColor(
+                                    e.target.value
+                                        .toLowerCase()
+                                        .replace(/\b\w/g, (character) => character.toUpperCase()),
+                                )
+                            }
+                            className="product-form__input-capitalize"
+                            placeholder="Add custom colour"
+                            onKeyDown={(e) => {
+                                if (e.key === "Enter") {
+                                    e.preventDefault();
+                                    addCustomColor();
+                                }
+                            }}
+                        />
+                        <button type="button" onClick={addCustomColor}>
+                            Add
+                        </button>
                     </div>
                     <div className="admin-product-card__variant-list">
-                        {colors.filter((color) => !colorsOptions.includes(color)).map((color) => <button type="button" key={color} onClick={() => setColors((previous) => previous.filter((item) => item !== color))}>{color} ×</button>)}
+                        {colors
+                            .filter((color) => !colorsOptions.includes(color))
+                            .map((color) => (
+                                <button
+                                    type="button"
+                                    key={color}
+                                    onClick={() =>
+                                        setColors((previous) =>
+                                            previous.filter((item) => item !== color),
+                                        )
+                                    }
+                                >
+                                    {color} ×
+                                </button>
+                            ))}
                     </div>
                 </div>
-                <Field label="Material"><input value={material} onChange={(e) => setMaterial(e.target.value)} placeholder="e.g. 80% cotton, 20% polyester" /></Field>
-                <Field label="Fit / Style"><input value={fit} onChange={(e) => setFit(e.target.value)} placeholder="Regular, slim, oversized..." /></Field>
+                <Field label="Material">
+                    <input
+                        value={material}
+                        onChange={(e) => setMaterial(e.target.value)}
+                        placeholder="e.g. 80% cotton, 20% polyester"
+                    />
+                </Field>
+                <Field label="Fit / Style">
+                    <input
+                        value={fit}
+                        onChange={(e) => setFit(e.target.value)}
+                        placeholder="Regular, slim, oversized..."
+                    />
+                </Field>
                 <Field label="Target Group">
                     <ProductEditSelect
                         value={targetGroup}
@@ -1055,15 +1357,67 @@ function ProductEdit({ product, onSave, onCancel }) {
 
             {/* STOCK INFORMATION */}
             <div className="admin-product-card__stock">
-                <Field label="Available Stock" required><NumberField min="0" step="1" value={stock} onChange={setStock} required /></Field>
-                <Field label="Low Stock Alert At"><NumberField min="0" step="1" value={lowStockThreshold} onChange={setLowStockThreshold} /></Field>
-                <div className={`admin-product-card__stock-indicator ${stockStatus.className}`}>{stockStatus.text}</div>
-                <label className="product-edit__toggle"><input type="checkbox" checked={allowBackorders} onChange={(e) => setAllowBackorders(e.target.checked)} />Allow Backorders</label>
+                <div className="product-edit__stock-heading-row">
+                    <h4 className="admin-product-card__stock-heading">Stock &amp; Inventory</h4>
+                    <span className={`admin-product-card__status ${stockStatus.className}`}>
+                        <span aria-hidden="true">{stockStatus.icon}</span>
+                        {stockStatus.text}
+                    </span>
+                </div>
+                <Field label="Available Stock" required>
+                    <NumberField
+                        min="0"
+                        step="1"
+                        value={stock}
+                        onChange={setStock}
+                        required
+                    />
+                </Field>
+                <Field label="Low Stock Alert At">
+                    <NumberField
+                        min="0"
+                        step="1"
+                        value={lowStockThreshold}
+                        onChange={setLowStockThreshold}
+                    />
+                </Field>
+
+                <div className="product-edit__backorders-control">
+                    <label className="product-edit__toggle">
+                        <input
+                            type="checkbox"
+                            checked={allowBackorders}
+                            onChange={(e) => setAllowBackorders(e.target.checked)}
+                        />
+                        Allow Backorders
+                    </label>
+                    <details className="product-edit__backorders-tooltip">
+                        <summary aria-label="What are backorders?" title="What are backorders?">
+                            <span aria-hidden="true">?</span>
+                        </summary>
+                        <div className="product-edit__backorders-tooltip-content" role="tooltip">
+                            <strong>What are backorders?</strong>
+                            <p className="product-edit__backorders-tooltip-intro">
+                                Backorders let customers order this product when its available stock is zero.
+                            </p>
+                            <div className="product-edit__backorders-tooltip-state product-edit__backorders-tooltip-state--enabled">
+                                <span className="product-edit__backorders-tooltip-state-label">Enabled</span>
+                                <p>Customers can place an order even when the product is out of stock.</p>
+                            </div>
+                            <div className="product-edit__backorders-tooltip-state product-edit__backorders-tooltip-state--disabled">
+                                <span className="product-edit__backorders-tooltip-state-label">Disabled</span>
+                                <p>Customers cannot order the product when its stock reaches zero.</p>
+                            </div>
+                        </div>
+                    </details>
+                </div>
             </div>
 
             {/* PRODUCT GALLERY */}
             <div className="admin-product-card__gallery">
-                <span className="admin-product-card__label">Product Images ({existingImages.length + images.length}/{MAX_IMAGES})</span>
+                <span className="admin-product-card__label">
+                    Product Images ({existingImages.length + images.length}/{MAX_IMAGES})
+                </span>
                 <div className="product-edit__image-upload">
                     <input
                         ref={fileInputRef}
@@ -1073,12 +1427,21 @@ function ProductEdit({ product, onSave, onCancel }) {
                         onChange={handleImageChange}
                         disabled={images.length + existingImages.length >= MAX_IMAGES}
                     />
-                    <p>{existingImages.length + images.length} of {MAX_IMAGES} images selected · Max 10 MB per image</p>
-                    <p>Maximum 4 images, 10 MB per image. The first image is the main image.</p>
+                    <p>
+                        {existingImages.length + images.length} of {MAX_IMAGES} images
+                        selected · Max 10 MB per image
+                    </p>
+                    <p>
+                        Maximum 4 images, 10 MB per image. The first image is the main
+                        image.
+                    </p>
                 </div>
                 <div className="product-edit__image-sort">
-                    <span className="admin-product-card__label">Dina produktbilder</span>
-                    <p>Dra bilderna för att ändra ordningen. Bild 1 blir huvudbilden i butiken.</p>
+                    <span className="admin-product-card__label">Your product images</span>
+                    <p>
+                        Drag images to change their order. Image 1 will be the main image in
+                        the store.
+                    </p>
                     {imageOrder.length > 0 ? (
                         <DndContext
                             sensors={sensors}
@@ -1104,7 +1467,7 @@ function ProductEdit({ product, onSave, onCancel }) {
                             </SortableContext>
                         </DndContext>
                     ) : (
-                        <p>Inga bilder tillagda ännu.</p>
+                        <p>No images added yet.</p>
                     )}
                 </div>
             </div>
@@ -1112,26 +1475,76 @@ function ProductEdit({ product, onSave, onCancel }) {
             {/* SHIPPING DETAILS */}
             <div className="admin-product-card__shipping">
                 <h4>Shipping Details</h4>
-                <Field label="Weight (g)"><NumberField min="0" step="1" value={weight} onChange={setWeight} placeholder="e.g. 650" /></Field>
-                <Field label="Length (cm)"><NumberField min="0" step="0.1" value={length} onChange={setLength} /></Field>
-                <Field label="Width (cm)"><NumberField min="0" step="0.1" value={width} onChange={setWidth} /></Field>
-                <Field label="Height (cm)"><NumberField min="0" step="0.1" value={height} onChange={setHeight} /></Field>
-                <Field label="Shipping Class"><input value={shippingClass} onChange={(e) => setShippingClass(e.target.value)} placeholder="e.g. standard, bulky" /></Field>
+                <Field label="Weight (g)">
+                    <NumberField
+                        min="0"
+                        step="1"
+                        value={weight}
+                        onChange={setWeight}
+                        placeholder="e.g. 650"
+                    />
+                </Field>
+                <Field label="Length (cm)">
+                    <NumberField min="0" step="0.1" value={length} onChange={setLength} />
+                </Field>
+                <Field label="Width (cm)">
+                    <NumberField min="0" step="0.1" value={width} onChange={setWidth} />
+                </Field>
+                <Field label="Height (cm)">
+                    <NumberField min="0" step="0.1" value={height} onChange={setHeight} />
+                </Field>
+                <Field label="Shipping Class">
+                    <input
+                        value={shippingClass}
+                        onChange={(e) => setShippingClass(e.target.value)}
+                        placeholder="e.g. standard, bulky"
+                    />
+                </Field>
             </div>
 
             {/* SEO AND VISIBILITY */}
             <div className="admin-product-card__seo">
                 <h4>Search Engine & Visibility</h4>
-                <Field label="URL Slug" help="Generated from the product name if left blank.">
-                    <input value={slug} onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/\s+/g, "-"))} className="product-form__input-lowercase" placeholder="premium-essential-tracksuit" />
+                <Field
+                    label="URL Slug"
+                    help="Generated from the product name if left blank."
+                >
+                    <input
+                        value={slug}
+                        onChange={(e) =>
+                            setSlug(e.target.value.toLowerCase().replace(/\s+/g, "-"))
+                        }
+                        className="product-form__input-lowercase"
+                        placeholder="premium-essential-tracksuit"
+                    />
                 </Field>
                 <Field label="SEO Title" help="Defaults to the product name.">
-                    <input value={seoTitle} onChange={(e) => setSeoTitle(e.target.value)} maxLength={70} placeholder="Product title for search engines" />
+                    <input
+                        value={seoTitle}
+                        onChange={(e) => setSeoTitle(e.target.value)}
+                        maxLength={70}
+                        placeholder="Product title for search engines"
+                    />
                 </Field>
-                <Field label="Meta Description" help="Defaults to the short description or the beginning of the full description.">
-                    <textarea value={metaDescription} onChange={(e) => setMetaDescription(e.target.value)} maxLength={320} placeholder="Short search-result description" />
+                <Field
+                    label="Meta Description"
+                    help="Defaults to the short description or the beginning of the full description."
+                >
+                    <textarea
+                        value={metaDescription}
+                        onChange={(e) => setMetaDescription(e.target.value)}
+                        maxLength={320}
+                        placeholder="Short search-result description"
+                    />
                 </Field>
-                <label className="product-edit__toggle"><input type="checkbox" checked={featured} onChange={(e) => setFeatured(e.target.checked)} />Featured Product</label>
+                <label className="product-edit__toggle">
+                    <input
+                        type="checkbox"
+                        checked={featured}
+                        onChange={(e) => setFeatured(e.target.checked)}
+                    />
+                    Featured Product
+                </label>
                 <Field label="Publication Status" required>
                     <ProductEditSelect
                         value={status}
@@ -1141,16 +1554,59 @@ function ProductEdit({ product, onSave, onCancel }) {
                         variant="status"
                     />
                 </Field>
-                <span className={`admin-product-card__publication-status ${publicationStatus}`}>{publicationStatus === "published" ? "Published" : "Draft"}</span>
+                <span
+                    className={`admin-product-card__publication-status ${publicationStatus}`}
+                >
+                    {publicationStatus === "published" ? "Published" : "Draft"}
+                </span>
             </div>
 
             {/* ACTION BUTTONS */}
             <div className="admin-product-card__actions">
-                <button type="button" className="admin-product-card__delete" onClick={onCancel} disabled={submitting}>Cancel Editing</button>
-                <button type="submit" className="admin-product-card__edit" disabled={submitting}>{submitting ? "Saving changes…" : "Save Changes"}</button>
+                <button
+                    type="button"
+                    className="admin-product-card__delete"
+                    onClick={() => onCancel?.()}
+                    disabled={submitting}
+                >
+                    <span className="admin-product-card__action-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M6 6l12 12M18 6 6 18" />
+                        </svg>
+                    </span>
+                    <span className="admin-product-card__action-copy">
+                        <strong>Cancel Editing</strong>
+                        <small>Discard changes and return to the product card</small>
+                    </span>
+                    <span className="admin-product-card__action-arrow" aria-hidden="true">
+                        →
+                    </span>
+                </button>
+                <button
+                    type="submit"
+                    className="admin-product-card__edit"
+                    disabled={submitting}
+                >
+                    <span className="admin-product-card__action-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="m5 12.5 4.5 4.5L19 7" />
+                        </svg>
+                    </span>
+                    <span className="admin-product-card__action-copy">
+                        <strong>{submitting ? "Saving changes…" : "Save Changes"}</strong>
+                        <small>
+                            {submitting
+                                ? "Please wait while your updates are saved"
+                                : "Save your updated product information"}
+                        </small>
+                    </span>
+                    <span className="admin-product-card__action-arrow" aria-hidden="true">
+                        →
+                    </span>
+                </button>
             </div>
 
-            <p className="product-edit__note">Your Express controller and Product model must support the advanced fields for them to be persisted.</p>
+
         </form>
     );
 }

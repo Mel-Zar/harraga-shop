@@ -1,767 +1,287 @@
-import {
+import { useEffect, useLayoutEffect, useMemo, useState, useRef } from "react";
 
-
-
-    useEffect,
-
-
-
-    useMemo,
-
-
-
-    useState,
-
-
-
-} from "react";
-
-
-
-import {
-
-
-
-    useSearchParams,
-
-
-
-} from "react-router-dom";
-
-
+import { useSearchParams } from "react-router-dom";
 
 import ProductForm from "../../components/ProductForm/ProductForm";
 
-
-
 import ProductCard from "../../components/ProductCard/ProductCard";
-
-
 
 import ProductEdit from "../../components/ProductEdit/ProductEdit";
 
-
-
 import {
-
-
-
     createProduct,
-
-
-
     getProducts,
-
-
-
     deleteProduct,
-
-
-
     updateProduct,
-
-
-
 } from "../../services/productService";
-
-
 
 import { toast } from "react-toastify";
 
-
+import "./CreateProduct.scss";
 
 function CreateProduct() {
-
-
-
     const [products, setProducts] = useState([]);
-
-
 
     const [editingId, setEditingId] = useState(null);
 
+    // Keep the same product card at the same viewport position when
+    // ProductCard is replaced by ProductEdit (and when it switches back).
+    const productCardRefs = useRef(new Map());
+    const pendingCardPosition = useRef(null);
 
+    const rememberProductCardPosition = (productId) => {
+        const cardElement = productCardRefs.current.get(productId);
+        if (!cardElement || typeof window === "undefined") return;
+
+        pendingCardPosition.current = {
+            productId,
+            top: cardElement.getBoundingClientRect().top,
+        };
+    };
+
+    useLayoutEffect(() => {
+        const pending = pendingCardPosition.current;
+        if (!pending || typeof window === "undefined") return;
+
+        const cardElement = productCardRefs.current.get(pending.productId);
+        if (!cardElement) {
+            pendingCardPosition.current = null;
+            return;
+        }
+
+        const newTop = cardElement.getBoundingClientRect().top;
+        const difference = newTop - pending.top;
+
+        if (Math.abs(difference) > 1) {
+            window.scrollTo({
+                top: Math.max(0, window.scrollY + difference),
+                left: 0,
+                behavior: "auto",
+            });
+        }
+
+        pendingCardPosition.current = null;
+    }, [editingId, products]);
 
     const [loading, setLoading] = useState(true);
 
-
-
     // =========================
-
-
 
     // SEARCH
 
-
-
     // =========================
-
-
 
     const [search, setSearch] = useState("");
 
-
-
     // =========================
-
-
 
     // URL SEARCH PARAMS
 
-
-
     // =========================
 
-
-
-    const [searchParams, setSearchParams] =
-
-
-
-        useSearchParams();
-
-
+    const [searchParams, setSearchParams] = useSearchParams();
 
     // =========================
-
-
 
     // GET PRODUCTS
 
-
-
     // =========================
-
-
 
     useEffect(() => {
-
-
-
         fetchProducts();
-
-
-
     }, []);
 
-
-
     // =========================
-
-
 
     // OPEN PRODUCT FROM URL
 
-
-
     // =========================
 
-
-
     useEffect(() => {
-
-
-
-        const editId =
-
-
-
-            searchParams.get("edit");
-
-
+        const editId = searchParams.get("edit");
 
         // Om det inte finns ?edit=
 
-
-
         // ska vi inte redigera någon produkt
 
-
-
         if (!editId) {
-
-
-
             setEditingId(null);
 
-
-
             return;
-
-
-
         }
-
-
 
         // Vänta tills produkterna har laddats
 
-
-
         if (loading) {
-
-
-
             return;
-
-
-
         }
-
-
 
         // Leta efter produkten
 
-
-
-        const productExists =
-
-
-
-            products.some(
-
-
-
-                (product) =>
-
-
-
-                    product._id === editId
-
-
-
-            );
-
-
+        const productExists = products.some((product) => product._id === editId);
 
         if (productExists) {
-
-
-
             setEditingId(editId);
-
-
-
         } else {
-
-
-
             // Om produkten inte finns
-
-
 
             setEditingId(null);
 
-
-
             // Ta bort felaktigt edit-id från URL
 
-
-
-            setSearchParams({});
-
-
-
+            setSearchParams({}, { preventScrollReset: true });
         }
-
-
-
-    }, [
-
-
-
-        searchParams,
-
-
-
-        products,
-
-
-
-        loading,
-
-
-
-        setSearchParams,
-
-
-
-    ]);
-
-
+    }, [searchParams, products, loading, setSearchParams]);
 
     // =========================
-
-
 
     // FETCH PRODUCTS
 
-
-
     // =========================
 
-
-
     const fetchProducts = async () => {
-
-
-
         try {
-
-
-
             setLoading(true);
 
+            const data = await getProducts();
 
-
-            const data =
-
-
-
-                await getProducts();
-
-
-
-            setProducts(
-
-
-
-                Array.isArray(data)
-
-
-
-                    ? data
-
-
-
-                    : []
-
-
-
-            );
-
-
-
+            setProducts(Array.isArray(data) ? data : []);
         } catch (error) {
-
-
-
             console.error(
-
-
-
                 "GET PRODUCTS ERROR:",
 
-
-
-                error
-
-
-
+                error,
             );
-
-
 
             setProducts([]);
 
-
-
             toast.error(
-
-
-
-                error.response
-
-
-
-                    ?.data
-
-
-
-                    ?.message ||
-
-
-
+                error.response?.data?.message ||
                 error.message ||
-
-
-
-                "Failed to load products."
-
-
-
+                "Failed to load products.",
             );
-
-
-
         } finally {
-
-
-
             setLoading(false);
-
-
-
         }
-
-
-
     };
 
-
-
     // =========================
-
-
 
     // SEARCH PRODUCTS
 
-
-
     // =========================
 
+    const filteredProducts = useMemo(() => {
+        const text = search
 
+            .toLowerCase()
 
-    const filteredProducts =
+            .trim();
 
+        if (!text) {
+            return products;
+        }
 
+        return products.filter(
+            (product) =>
+                product.name
 
-        useMemo(() => {
+                    ?.toLowerCase()
 
+                    .includes(text) ||
+                product.category
 
+                    ?.toLowerCase()
 
-            const text =
+                    .includes(text) ||
+                product.description
 
+                    ?.toLowerCase()
 
-
-                search
-
-
-
-                    .toLowerCase()
-
-
-
-                    .trim();
-
-
-
-            if (!text) {
-
-
-
-                return products;
-
-
-
-            }
-
-
-
-            return products.filter(
-
-
-
-                (product) =>
-
-
-
-                    product.name
-
-
-
-                        ?.toLowerCase()
-
-
-
-                        .includes(text) ||
-
-
-
-                    product.category
-
-
-
-                        ?.toLowerCase()
-
-
-
-                        .includes(text) ||
-
-
-
-                    product.description
-
-
-
-                        ?.toLowerCase()
-
-
-
-                        .includes(text)
-
-
-
-            );
-
-
-
-        }, [
-
-
-
-            products,
-
-
-
-            search,
-
-
-
-        ]);
-
-
+                    .includes(text),
+        );
+    }, [products, search]);
 
     // =========================
-
-
 
     // CREATE PRODUCT
 
-
-
     // =========================
 
-
-
-    const handleCreate = async (
-
-
-
-        formData
-
-
-
-    ) => {
-
-
-
+    const handleCreate = async (formData) => {
         try {
+            const newProduct = await createProduct(formData);
 
+            setProducts((prev) => [newProduct, ...prev]);
 
-
-            const newProduct =
-
-
-
-                await createProduct(
-
-
-
-                    formData
-
-
-
-                );
-
-
-
-            setProducts(
-
-
-
-                (prev) => [
-
-
-
-                    newProduct,
-
-
-
-                    ...prev,
-
-
-
-                ]
-
-
-
-            );
-
-
-
-            toast.success(
-
-
-
-                "Product created successfully!"
-
-
-
-            );
-
-
-
+            toast.success("Product created successfully!");
         } catch (error) {
-
-
-
             console.error(
-
-
-
                 "CREATE PRODUCT ERROR:",
 
-
-
-                error
-
-
-
+                error,
             );
-
-
 
             toast.error(
-
-
-
-                error.response
-
-
-
-                    ?.data
-
-
-
-                    ?.message ||
-
-
-
+                error.response?.data?.message ||
                 error.message ||
-
-
-
-                "Failed to create product"
-
-
-
+                "Failed to create product",
             );
-
-
-
         }
-
-
-
     };
 
-
-
     // =========================
-
-
 
     // DELETE PRODUCT
 
-
-
     // =========================
 
-
-
     const handleDelete = (id) => {
-
         const performDelete = async () => {
-
             try {
-
                 await deleteProduct(id);
 
-
-
-                setProducts((prev) =>
-
-                    prev.filter((product) => product._id !== id)
-
-                );
-
-
+                setProducts((prev) => prev.filter((product) => product._id !== id));
 
                 // Om produkten som tas bort är den som redigeras
 
                 if (editingId === id) {
-
                     setEditingId(null);
 
-                    setSearchParams({});
-
+                    setSearchParams({}, { preventScrollReset: true });
                 }
 
-
-
                 toast.success("Product deleted successfully!");
-
             } catch (error) {
-
                 console.error("DELETE PRODUCT ERROR:", error);
 
-
-
                 toast.error(
-
                     error?.response?.data?.message ||
-
                     error?.message ||
-
-                    "Failed to delete product"
-
+                    "Failed to delete product",
                 );
-
             }
-
         };
-
-
 
         let toastId;
 
-
-
         toastId = toast.warning(
-
             <div>
-
                 <p>Are you sure you want to delete this product?</p>
 
                 <div style={{ display: "flex", gap: "10px", marginTop: "10px" }}>
-
-                    <button
-
-                        type="button"
-
-                        onClick={() => toast.dismiss(toastId)}
-
-                    >
-
+                    <button type="button" onClick={() => toast.dismiss(toastId)}>
                         Cancel
-
                     </button>
 
                     <button
-
                         type="button"
-
                         onClick={() => {
-
                             toast.dismiss(toastId);
 
                             performDelete();
-
                         }}
-
                         style={{
-
                             background: "#dc2626",
 
                             color: "#fff",
@@ -773,385 +293,132 @@ function CreateProduct() {
                             borderRadius: "5px",
 
                             cursor: "pointer",
-
                         }}
-
                     >
-
                         Delete
-
                     </button>
-
                 </div>
-
             </div>,
 
             {
-
                 autoClose: false,
 
                 closeOnClick: false,
 
                 draggable: false,
-
-            }
-
+            },
         );
-
     };
-
-
 
     // UPDATE PRODUCT
 
-
-
     // =========================
 
-
-
     const handleSave = async (
-
-
-
         productId,
 
-
-
-        formData
-
-
-
+        formData,
     ) => {
-
-
+        rememberProductCardPosition(productId);
 
         try {
+            const updatedProduct = await updateProduct(
+                productId,
 
-
-
-            const updatedProduct =
-
-
-
-                await updateProduct(
-
-
-
-                    productId,
-
-
-
-                    formData
-
-
-
-                );
-
-
-
-            setProducts(
-
-
-
-                (prev) =>
-
-
-
-                    prev.map(
-
-
-
-                        (product) =>
-
-
-
-                            product._id ===
-
-
-
-                                productId
-
-
-
-                                ? updatedProduct
-
-
-
-                                : product
-
-
-
-                    )
-
-
-
+                formData,
             );
 
-
+            setProducts((prev) =>
+                prev.map((product) =>
+                    product._id === productId ? updatedProduct : product,
+                ),
+            );
 
             setEditingId(null);
 
-
-
             // Ta bort ?edit=...
-
-
 
             // från URL
 
+            setSearchParams({}, { preventScrollReset: true });
 
-
-            setSearchParams({});
-
-
-
-            toast.success(
-
-
-
-                "Product updated successfully!"
-
-
-
-            );
-
-
-
+            toast.success("Product updated successfully!");
         } catch (error) {
-
-
-
             console.error(
-
-
-
                 "UPDATE PRODUCT ERROR:",
 
-
-
-                error
-
-
-
+                error,
             );
-
-
 
             toast.error(
-
-
-
-                error.response
-
-
-
-                    ?.data
-
-
-
-                    ?.message ||
-
-
-
+                error.response?.data?.message ||
                 error.message ||
-
-
-
-                "Failed to update product"
-
-
-
+                "Failed to update product",
             );
-
-
-
         }
-
-
-
     };
 
-
-
     // =========================
-
-
 
     // START EDIT
 
-
-
     // =========================
 
+    const handleEdit = (product) => {
+        rememberProductCardPosition(product._id);
 
+        setEditingId(product._id);
 
-    const handleEdit = (
-
-
-
-        product
-
-
-
-    ) => {
-
-
-
-        setEditingId(
-
-
-
-            product._id
-
-
-
+        setSearchParams(
+            {
+                edit: product._id,
+            },
+            { preventScrollReset: true },
         );
-
-
-
-        setSearchParams({
-
-
-
-            edit: product._id,
-
-
-
-        });
-
-
-
     };
 
-
-
     // =========================
-
-
 
     // CANCEL EDIT
 
-
-
     // =========================
 
-
-
     const handleCancelEdit = () => {
-
-
+        if (editingId) rememberProductCardPosition(editingId);
 
         setEditingId(null);
 
-
-
         // Ta bort ?edit=...
 
-
-
-        setSearchParams({});
-
-
-
+        setSearchParams({}, { preventScrollReset: true });
     };
 
-
-
     // =========================
-
-
 
     // LOADING
 
-
-
     // =========================
 
-
-
     if (loading) {
-
-
-
         return (
-
-
-
             <div
-
-
-
                 style={{
+                    maxWidth: "1200px",
 
+                    margin: "40px auto",
 
-
-                    maxWidth:
-
-
-
-                        "1200px",
-
-
-
-                    margin:
-
-
-
-                        "40px auto",
-
-
-
-                    padding:
-
-
-
-                        "20px",
-
-
-
+                    padding: "20px",
                 }}
-
-
-
             >
-
-
-
-                <h2>
-
-
-
-                    Loading products...
-
-
-
-                </h2>
-
-
-
+                <h2>Loading products...</h2>
             </div>
-
-
-
         );
-
-
-
     }
 
-
-
     return (
-
-
-
         <div
-
             className="create-product-page"
-
             style={{
-
                 width: "100%",
 
                 maxWidth: "1200px",
@@ -1163,13 +430,8 @@ function CreateProduct() {
                 margin: "40px auto",
 
                 padding: "clamp(10px, 2.5vw, 20px)",
-
             }}
-
         >
-
-
-
             {/* =========================
 
 
@@ -1180,83 +442,23 @@ function CreateProduct() {
 
             \========================= */}
 
-
-
             <div
-
-
-
+                className="create-product-header"
                 style={{
-
-
-
-                    marginBottom:
-
-
-
-                        "30px",
-
-
-
+                    marginBottom: "30px",
                 }}
-
-
-
             >
-
-
-
-                <h1>
-
-
-
-                    Create Product
-
-
-
-                </h1>
-
-
+                <h1 className="create-product-title">Create Product</h1>
 
                 <p
-
-
-
+                    className="create-product-description"
                     style={{
-
-
-
-                        color:
-
-
-
-                            "#666",
-
-
-
+                        color: "#666",
                     }}
-
-
-
                 >
-
-
-
-                    Create new products or
-
-
-
-                    edit existing products.
-
-
-
+                    Create new products or edit existing products.
                 </p>
-
-
-
             </div>
-
-
 
             {/* =========================
 
@@ -1268,67 +470,17 @@ function CreateProduct() {
 
             \========================= */}
 
-
-
-            <ProductForm
-
-
-
-                onSubmit={
-
-
-
-                    handleCreate
-
-
-
-                }
-
-
-
-            />
-
-
+            <ProductForm onSubmit={handleCreate} />
 
             <hr
-
-
-
                 style={{
+                    margin: "40px 0",
 
+                    border: "none",
 
-
-                    margin:
-
-
-
-                        "40px 0",
-
-
-
-                    border:
-
-
-
-                        "none",
-
-
-
-                    borderTop:
-
-
-
-                        "1px solid #ddd",
-
-
-
+                    borderTop: "1px solid #ddd",
                 }}
-
-
-
             />
-
-
 
             {/* =========================
 
@@ -1340,179 +492,48 @@ function CreateProduct() {
 
             \========================= */}
 
-
-
             <div
-
-
-
+                className="create-product-existing-header"
                 style={{
+                    display: "flex",
 
+                    justifyContent: "space-between",
 
+                    alignItems: "center",
 
-                    display:
+                    gap: "20px",
 
+                    flexWrap: "wrap",
 
-
-                        "flex",
-
-
-
-                    justifyContent:
-
-
-
-                        "space-between",
-
-
-
-                    alignItems:
-
-
-
-                        "center",
-
-
-
-                    gap:
-
-
-
-                        "20px",
-
-
-
-                    flexWrap:
-
-
-
-                        "wrap",
-
-
-
-                    marginBottom:
-
-
-
-                        "25px",
-
-
-
+                    marginBottom: "25px",
                 }}
-
-
-
             >
-
-
-
                 <div>
-
-
-
                     <h2
-
-
-
+                        className="create-product-existing-title"
                         style={{
-
-
-
-                            margin:
-
-
-
-                                "0 0 6px",
-
-
-
+                            margin: "0 0 6px",
                         }}
-
-
-
                     >
-
-
-
                         Existing Products
-
-
-
                     </h2>
 
-
-
                     <p
-
-
-
+                        className="create-product-existing-description"
                         style={{
-
-
-
                             margin: 0,
 
-
-
-                            color:
-
-
-
-                                "#666",
-
-
-
+                            color: "#666",
                         }}
-
-
-
                     >
-
-
-
-                        Search for a product
-
-
-
-                        to edit or delete it.
-
-
-
+                        Search for a product to edit or delete it.
                     </p>
-
-
-
                 </div>
 
-
-
-                <div>
-
-
-
-                    <strong>
-
-
-
-                        Total products:
-
-
-
-                    </strong>{" "}
-
-
-
-                    {products.length}
-
-
-
+                <div className="create-product-total">
+                    <strong>Total products:</strong> {products.length}
                 </div>
-
-
-
             </div>
-
-
 
             {/* =========================
 
@@ -1524,139 +545,34 @@ function CreateProduct() {
 
             \========================= */}
 
-
-
             <div
-
-
-
+                className="create-product-search"
                 style={{
-
-
-
-                    marginBottom:
-
-
-
-                        "25px",
-
-
-
+                    marginBottom: "25px",
                 }}
-
-
-
             >
-
-
-
                 <input
-
-
-
                     type="text"
-
-
-
                     placeholder="Search product name, category or description..."
-
-
-
                     value={search}
-
-
-
-                    onChange={(event) =>
-
-
-
-                        setSearch(
-
-
-
-                            event.target.value
-
-
-
-                        )
-
-
-
-                    }
-
-
-
+                    onChange={(event) => setSearch(event.target.value)}
                     style={{
+                        width: "100%",
 
+                        maxWidth: "600px",
 
+                        padding: "12px",
 
-                        width:
+                        border: "1px solid #ccc",
 
+                        borderRadius: "8px",
 
+                        fontSize: "16px",
 
-                            "100%",
-
-
-
-                        maxWidth:
-
-
-
-                            "600px",
-
-
-
-                        padding:
-
-
-
-                            "12px",
-
-
-
-                        border:
-
-
-
-                            "1px solid #ccc",
-
-
-
-                        borderRadius:
-
-
-
-                            "8px",
-
-
-
-                        fontSize:
-
-
-
-                            "16px",
-
-
-
-                        boxSizing:
-
-
-
-                            "border-box",
-
-
-
+                        boxSizing: "border-box",
                     }}
-
-
-
                 />
-
-
-
             </div>
-
-
 
             {/* =========================
 
@@ -1668,59 +584,10 @@ function CreateProduct() {
 
             \========================= */}
 
-
-
-            <p>
-
-
-
-                Showing{" "}
-
-
-
-                <strong>
-
-
-
-                    {
-
-
-
-                        filteredProducts.length
-
-
-
-                    }
-
-
-
-                </strong>{" "}
-
-
-
-                of{" "}
-
-
-
-                <strong>
-
-
-
-                    {products.length}
-
-
-
-                </strong>{" "}
-
-
-
-                products
-
-
-
+            <p className="create-product-count">
+                Showing <strong>{filteredProducts.length}</strong> of{" "}
+                <strong>{products.length}</strong> products
             </p>
-
-
 
             {/* =========================
 
@@ -1732,126 +599,41 @@ function CreateProduct() {
 
             \========================= */}
 
-
-
-            {filteredProducts.length ===
-
-
-
-                0 ? (
-
-
-
+            {filteredProducts.length === 0 ? (
                 <div
-
-
-
+                    className="create-product-empty"
                     style={{
+                        border: "1px solid #ddd",
 
+                        borderRadius: "10px",
 
+                        padding: "30px",
 
-                        border:
-
-
-
-                            "1px solid #ddd",
-
-
-
-                        borderRadius:
-
-
-
-                            "10px",
-
-
-
-                        padding:
-
-
-
-                            "30px",
-
-
-
-                        marginTop:
-
-
-
-                            "20px",
-
-
-
+                        marginTop: "20px",
                     }}
-
-
-
                 >
-
-
-
-                    <h3>
-
-
-
-                        No products found.
-
-
-
-                    </h3>
-
-
+                    <h3>No products found.</h3>
 
                     <p>
-
-
-
-                        {products.length ===
-
-
-
-                            0
-
-
-
+                        {products.length === 0
                             ? "You have not created any products yet."
-
-
-
                             : "Try another search."}
-
-
-
                     </p>
-
-
-
                 </div>
-
-
-
             ) : (
-
-
-
                 /* =========================
-
-
-
-                   PRODUCTS
-
-
-
-                \========================= */
-
-
+        
+        
+        
+                           PRODUCTS
+        
+        
+        
+                        \========================= */
 
                 <div
-
                     className="create-product-list"
-
                     style={{
-
                         display: "grid",
 
                         gridTemplateColumns: "minmax(0, 1fr)",
@@ -1861,100 +643,47 @@ function CreateProduct() {
                         minWidth: 0,
 
                         gap: "15px",
-
                     }}
-
                 >
+                    {filteredProducts.map((product) => {
+                        const isEditing = editingId === product._id;
 
-                    {filteredProducts.map(
+                        return (
+                            <div
+                                key={product._id}
+                                ref={(element) => {
+                                    if (element) {
+                                        productCardRefs.current.set(product._id, element);
+                                    } else {
+                                        productCardRefs.current.delete(product._id);
+                                    }
+                                }}
+                                className="create-product-item"
+                                style={{
+                                    width: "100%",
 
+                                    maxWidth: "100%",
 
+                                    minWidth: 0,
 
-                        (product) => {
+                                    boxSizing: "border-box",
 
+                                    overflow: "hidden",
 
+                                    overflowAnchor: "none",
 
-                            const isEditing =
+                                    border: "none",
 
+                                    padding: "15px",
 
+                                    marginBottom: "15px",
 
-                                editingId ===
+                                    borderRadius: "8px",
 
-
-
-                                product._id;
-
-
-
-                            return (
-
-
-
-                                <div
-
-                                    key={product._id}
-
-                                    className="create-product-item"
-
-                                    style={{
-
-                                        width: "100%",
-
-                                        maxWidth: "100%",
-
-                                        minWidth: 0,
-
-                                        boxSizing: "border-box",
-
-                                        overflow: "hidden",
-
-                                        border:
-
-                                            "1px solid #ddd",
-
-
-
-                                        padding:
-
-
-
-                                            "15px",
-
-
-
-                                        marginBottom:
-
-
-
-                                            "15px",
-
-
-
-                                        borderRadius:
-
-
-
-                                            "8px",
-
-
-
-                                        background:
-
-
-
-                                            "#fff",
-
-
-
-                                    }}
-
-
-
-                                >
-
-
-
-                                    {/* =========================
+                                    background: "transparent",
+                                }}
+                            >
+                                {/* =========================
 
 
 
@@ -1964,170 +693,36 @@ function CreateProduct() {
 
                                     \========================= */}
 
-
-
-                                    {isEditing ? (
-
-
-
-                                        <ProductEdit
-
-
-
-                                            product={
-
-
-
-                                                product
-
-
-
-                                            }
-
-
-
-                                            onSave={
-
-
-
-                                                handleSave
-
-
-
-                                            }
-
-
-
-                                            onCancel={
-
-
-
-                                                handleCancelEdit
-
-
-
-                                            }
-
-
-
-                                        />
-
-
-
-                                    ) : (
-
-
-
-                                        /* =========================
-
-
-
-                                            PRODUCT CARD
-
-
-
-                                        \========================= */
-
-
-
-                                        <ProductCard
-
-
-
-                                            product={
-
-
-
-                                                product
-
-
-
-                                            }
-
-
-
-                                            onEdit={() =>
-
-
-
-                                                handleEdit(
-
-
-
-                                                    product
-
-
-
-                                                )
-
-
-
-                                            }
-
-
-
-                                            onDelete={() =>
-
-
-
-                                                handleDelete(
-
-
-
-                                                    product._id
-
-
-
-                                                )
-
-
-
-                                            }
-
-
-
-                                        />
-
-
-
-                                    )}
-
-
-
-                                </div>
-
-
-
-                            );
-
-
-
-                        }
-
-
-
-                    )}
-
-
-
+                                {isEditing ? (
+                                    <ProductEdit
+                                        product={product}
+                                        onSave={handleSave}
+                                        onCancel={handleCancelEdit}
+                                    />
+                                ) : (
+                                    /* =========================
+                  
+                  
+                  
+                                                              PRODUCT CARD
+                  
+                  
+                  
+                                                          \========================= */
+
+                                    <ProductCard
+                                        product={product}
+                                        onEdit={() => handleEdit(product)}
+                                        onDelete={() => handleDelete(product._id)}
+                                    />
+                                )}
+                            </div>
+                        );
+                    })}
                 </div>
-
-
-
             )}
-
-
-
         </div>
-
-
-
     );
-
-
-
 }
-
-
 
 export default CreateProduct;

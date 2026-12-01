@@ -1,0 +1,282 @@
+@import url("https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap");
+
+/* CreateProduct page typography — HARRAGA black/chrome visual style */
+.create-product-page {
+  font-family: "Space Grotesk", sans-serif;
+}
+
+.create-product-page *,
+.create-product-page *::before,
+.create-product-page *::after {
+  font-family: inherit;
+}
+
+.create-product-page .create-product-header {
+  color: #f5f5f5;
+  text-align: center;
+}
+
+.create-product-page .create-product-title,
+.create-product-page h2,
+.create-product-page h3 {
+  font-family: "Orbitron", sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.035em;
+  color: #f5f5f5;
+}
+
+.create-product-page .create-product-title {
+  margin: 0 0 14px;
+  font-size: clamp(1.8rem, 3.2vw, 2.8rem);
+  line-height: 1.2;
+  text-shadow: 0 0 14px rgba(220, 225, 235, 0.16);
+  text-align: center;
+}
+
+.create-product-page .create-product-description {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: clamp(1rem, 1.6vw, 1.25rem);
+  line-height: 1.6;
+  color: #a7a7a7 !important;
+  text-align: center;
+}
+
+.create-product-page input,
+.create-product-page textarea,
+.create-product-page select,
+.create-product-page button {
+  font-family: "Space Grotesk", sans-serif;
+}
+
+/* EXISTING PRODUCTS — responsive HARRAGA styling */
+.create-product-page {
+  width: 100%;
+  max-width: 1200px;
+  min-width: 0;
+  box-sizing: border-box;
+  color: #f1f1f4;
+
+  .create-product-existing-header {
+    display: flex !important;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: clamp(12px, 2vw, 24px);
+    width: 100%;
+    min-width: 0;
+    margin-bottom: clamp(18px, 2.5vw, 28px);
+  }
+
+  .create-product-existing-header > div {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .create-product-existing-title {
+    margin: 0 0 8px !important;
+    color: #f5f5f7;
+    font-family: "Orbitron", sans-serif;
+    font-size: clamp(1.35rem, 2.7vw, 2.25rem);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0.025em;
+    overflow-wrap: anywhere;
+  }
+
+  .create-product-existing-description {
+    color: #a4a4ad !important;
+    font-size: clamp(0.9rem, 1.4vw, 1.08rem);
+    line-height: 1.6;
+  }
+
+  .create-product-total {
+    color: #dedee4;
+    font-size: clamp(0.95rem, 1.5vw, 1.1rem);
+    font-weight: 600;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .create-product-search {
+    width: 100%;
+    min-width: 0;
+    margin-bottom: clamp(18px, 2.4vw, 26px);
+
+    input {
+      display: block;
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0;
+      box-sizing: border-box !important;
+      padding: clamp(12px, 1.5vw, 17px) clamp(14px, 1.8vw, 22px) !important;
+      border: 1px solid rgba(220, 220, 230, 0.28) !important;
+      border-radius: 12px !important;
+      outline: none;
+      background: #111 !important;
+      color: #f5f5f7 !important;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: clamp(0.95rem, 1.4vw, 1.1rem) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035);
+      transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+
+      &::placeholder {
+        color: #777780;
+        opacity: 1;
+      }
+
+      &:focus {
+        border-color: rgba(235, 235, 245, 0.72) !important;
+        box-shadow: 0 0 0 3px rgba(220, 225, 235, 0.08);
+      }
+    }
+  }
+
+  .create-product-count {
+    margin: 0 0 16px;
+    color: #c8c8cf;
+    font-size: clamp(0.9rem, 1.35vw, 1.05rem);
+    line-height: 1.5;
+  }
+
+  .create-product-empty {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: clamp(18px, 3vw, 30px) !important;
+    border: 1px solid rgba(220, 220, 230, 0.2) !important;
+    border-radius: 14px !important;
+    background: linear-gradient(145deg, #191919, #0d0d0d) !important;
+    color: #e7e7ec;
+
+    h3 {
+      color: #f5f5f7;
+      font-family: "Orbitron", sans-serif;
+      overflow-wrap: anywhere;
+    }
+
+    p {
+      color: #a4a4ad;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .create-product-list {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    width: 100% !important;
+    max-width: 100%;
+    min-width: 0;
+    gap: clamp(12px, 1.8vw, 18px) !important;
+  }
+
+  .create-product-item {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+    overflow: hidden;
+    padding: clamp(10px, 1.5vw, 18px) !important;
+    margin: 0 0 12px !important;
+    border: 1px solid rgba(220, 220, 230, 0.18) !important;
+    border-radius: 16px !important;
+    background: linear-gradient(145deg, #171717 0%, #0c0c0c 100%) !important;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
+  }
+
+  .create-product-item > * {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  .create-product-item .admin-product-card,
+  .create-product-item .product-edit {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .create-product-item img,
+  .create-product-item video,
+  .create-product-item canvas {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .create-product-item input,
+  .create-product-item textarea,
+  .create-product-item select,
+  .create-product-item button {
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Tablet */
+@media (max-width: 900px) {
+  .create-product-page {
+    margin-top: 28px !important;
+    padding: clamp(12px, 2.5vw, 18px) !important;
+
+    .create-product-existing-header {
+      align-items: flex-start;
+    }
+
+    .create-product-total {
+      width: 100%;
+    }
+
+    .create-product-item {
+      padding: 10px !important;
+    }
+  }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  .create-product-page {
+    margin-top: 20px !important;
+    padding: 10px !important;
+
+    .create-product-existing-header {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+    }
+
+    .create-product-existing-title {
+      font-size: clamp(1.2rem, 6vw, 1.6rem);
+    }
+
+    .create-product-existing-description {
+      font-size: 0.9rem;
+    }
+
+    .create-product-total {
+      font-size: 0.95rem;
+    }
+
+    .create-product-search input {
+      padding: 12px !important;
+      font-size: 16px !important; /* prevents mobile browser zoom */
+    }
+
+    .create-product-item {
+      padding: 8px !important;
+      border-radius: 12px !important;
+    }
+  }
+}
+
+/* Definitively remove the light outer rim around ProductCard / ProductEdit. */
+.create-product-page .create-product-item {
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}

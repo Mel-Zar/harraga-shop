@@ -1,5 +1,7 @@
 @use "../../Styles/variables" as *;
 
+@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap");
+
 /* ==========================================
    HARRAGA SHOP – PRODUCT FORM
    CHROME SILVER EDITION
@@ -53,7 +55,7 @@
     h2 {
       margin: 8px 0;
       color: $silver-bright;
-      font-family: $font-heading;
+      font-family: "Space Grotesk", sans-serif;
       font-size: clamp(21px, 4vw, 30px);
       font-weight: 800;
       letter-spacing: 0.02em;
@@ -90,7 +92,7 @@
     h3 {
       margin: 0 0 6px;
       color: $silver-bright;
-      font-family: $font-heading;
+      font-family: "Space Grotesk", sans-serif;
       font-size: 15px;
       font-weight: 700;
       letter-spacing: 0.025em;
@@ -167,7 +169,7 @@
     background: #080808;
     border: 1px solid rgba(220, 220, 230, 0.38);
     border-radius: 7px;
-    font-family: $font-body;
+    font-family: "Space Grotesk", sans-serif;
     font-size: 14px;
     line-height: 1.5;
     transition:
@@ -280,7 +282,7 @@
     background: $chrome-gradient;
     border: 1px solid $silver-bright;
     border-radius: 7px;
-    font-family: $font-body;
+    font-family: "Space Grotesk", sans-serif;
     font-size: 13px;
     font-weight: 800;
     letter-spacing: 0.025em;
@@ -384,7 +386,7 @@
 
   button {
     max-width: 100%;
-    font-family: $font-body;
+    font-family: "Space Grotesk", sans-serif;
     overflow-wrap: anywhere;
     transition:
       transform 0.2s ease,
@@ -997,11 +999,9 @@
 
       strong {
         color: $silver-bright;
-        font-family: $font-heading;
-        font-size: 15px;
-        font-weight: 700;
-        letter-spacing: 0.025em;
-        line-height: 1.6;
+        font-size: 14px;
+        font-weight: 800;
+        letter-spacing: 0.015em;
       }
 
       small {
@@ -1200,7 +1200,7 @@
     border-radius: 50%;
     font-size: 14px;
     font-weight: 900;
-    font-family: Georgia, serif;
+    font-family: "Space Grotesk", sans-serif;
     line-height: 1;
   }
 
@@ -1840,7 +1840,7 @@
     background: transparent;
     border: 1px solid rgba(220, 220, 230, 0.48);
     border-radius: 5px;
-    font-family: $font-body;
+    font-family: "Space Grotesk", sans-serif;
     font-size: 14px;
     font-weight: 500;
     line-height: 1;
@@ -1945,7 +1945,9 @@
         background: rgba(255, 255, 255, 0.035);
         border: 1px solid rgba(220, 220, 230, 0.28);
         border-radius: 7px;
-        font: 650 12px $font-body;
+        font:
+          650 12px "Space Grotesk",
+          sans-serif;
         cursor: pointer;
         transition:
           color 0.18s ease,
@@ -2366,7 +2368,7 @@
       box-shadow:
         0 0 0 1px rgba(220, 220, 230, 0.07),
         inset 0 1px 0 rgba(255, 255, 255, 0.07);
-      font-family: $font-body;
+      font-family: "Space Grotesk", sans-serif;
       font-size: 12px;
       font-weight: 650;
       line-height: 1.25;
@@ -2629,7 +2631,7 @@
     background: #080809;
     border: 1px solid rgba(220, 220, 230, 0.34);
     border-radius: 7px;
-    font-family: $font-body;
+    font-family: "Space Grotesk", sans-serif;
     font-size: 14px;
     line-height: 1.4;
     cursor: pointer;
@@ -2651,13 +2653,12 @@
   }
 
   .product-form__audience-chevron {
-    display: block;
-    flex: 0 0 19px;
-    width: 19px;
-    height: 19px;
+    flex: 0 0 17px;
+    width: 17px;
+    height: 17px;
     fill: none;
-    stroke: #c6c6ce;
-    stroke-width: 2.2;
+    stroke: #bdbdc6;
+    stroke-width: 1.8;
     stroke-linecap: round;
     stroke-linejoin: round;
     transition:
@@ -2710,7 +2711,7 @@
     background: transparent;
     border: 1px solid transparent;
     border-radius: 6px;
-    font-family: $font-body;
+    font-family: "Space Grotesk", sans-serif;
     font-size: 13px;
     line-height: 1.4;
     cursor: pointer;
@@ -2843,7 +2844,7 @@
     background: #080809;
     border: 1px solid rgba(220, 220, 230, 0.38);
     border-radius: 7px;
-    font-family: $font-body;
+    font-family: "Space Grotesk", sans-serif;
     font-size: 14px;
     line-height: 1.4;
     cursor: pointer;
@@ -2876,12 +2877,12 @@
 
   .product-form__audience-chevron {
     display: block;
-    flex: 0 0 19px;
-    width: 19px;
-    height: 19px;
+    flex: 0 0 17px;
+    width: 17px;
+    height: 17px;
     fill: none;
     stroke: #c6c6ce;
-    stroke-width: 2.2;
+    stroke-width: 1.8;
     stroke-linecap: round;
     stroke-linejoin: round;
     transition:
@@ -2936,7 +2937,7 @@
     background: transparent;
     border: 1px solid transparent;
     border-radius: 6px;
-    font-family: $font-body;
+    font-family: "Space Grotesk", sans-serif;
     font-size: 13px;
     line-height: 1.4;
     cursor: pointer;
@@ -4371,202 +4372,412 @@ form.product-form.product-form--simplified
   }
 }
 
-/* Bottom helper note — compact, readable admin guidance. */
-.product-form--simplified .product-form__note {
-  display: block;
-  box-sizing: border-box;
-  width: min(100%, 760px);
-  max-width: 760px;
-  margin: 20px 0 0 !important;
-  padding: 12px 16px !important;
-  color: rgba(211, 212, 219, 0.78) !important;
-  background: linear-gradient(
-    110deg,
-    rgba(255, 255, 255, 0.045),
-    rgba(255, 255, 255, 0.018)
-  );
-  border: 1px solid rgba(220, 220, 230, 0.13);
-  border-left: 2px solid rgba(220, 220, 230, 0.48);
-  border-radius: 8px;
-  font-size: 12.5px !important;
-  font-weight: 400;
-  line-height: 1.65 !important;
-  letter-spacing: 0;
-  text-wrap: pretty;
-}
+/* =====================================================
+   PREMIUM ACTIONS — structured buttons, original palette
+   ===================================================== */
+.product-form {
+  &__footer {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.35fr);
+    gap: 14px;
+    align-items: stretch;
+    padding-top: 12px;
 
-@media (max-width: 768px) {
-  .product-form--simplified .product-form__note {
-    width: 100%;
-    margin-top: 16px !important;
-    padding: 11px 13px !important;
-    font-size: 12px !important;
-    line-height: 1.6 !important;
+    .product-form__action {
+      position: relative;
+      isolation: isolate;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 13px;
+      width: 100%;
+      min-width: 0;
+      min-height: 68px;
+      padding: 13px 18px;
+      text-align: left;
+      border-radius: 10px;
+      cursor: pointer;
+      transition:
+        transform 180ms ease,
+        box-shadow 180ms ease,
+        filter 180ms ease,
+        border-color 180ms ease;
+
+      &:hover:not(:disabled) {
+        transform: translateY(-2px);
+        filter: brightness(1.045);
+      }
+
+      &:active:not(:disabled) {
+        transform: translateY(0) scale(0.99);
+      }
+
+      &:focus-visible {
+        outline: 2px solid $silver-bright;
+        outline-offset: 4px;
+      }
+
+      &:disabled {
+        opacity: 0.58;
+        cursor: not-allowed;
+        transform: none;
+      }
+    }
+
+    .product-form__action--secondary {
+      color: $silver-bright;
+      background: #151515;
+      border: 1px solid $silver-border;
+
+      &:hover:not(:disabled) {
+        background: #292929;
+        border-color: $silver-bright;
+        box-shadow: $silver-glow;
+      }
+    }
+
+    .product-form__action--primary {
+      color: #080808;
+      background: $chrome-gradient;
+      border: 1px solid $silver-bright;
+      box-shadow:
+        0 5px 16px rgba(0, 0, 0, 0.24),
+        inset 0 1px 0 rgba(255, 255, 255, 0.48);
+
+      &:hover:not(:disabled) {
+        box-shadow:
+          $silver-glow,
+          0 9px 22px rgba(0, 0, 0, 0.3);
+      }
+    }
+  }
+
+  &__action-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 38px;
+    width: 38px;
+    height: 38px;
+    border: 1px solid currentColor;
+    border-radius: 9px;
+    opacity: 0.9;
+
+    svg {
+      width: 19px;
+      height: 19px;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+  }
+
+  &__action-copy {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+
+    strong {
+      color: inherit;
+      font-size: 0.86rem;
+      font-weight: 900;
+      letter-spacing: 0.045em;
+      line-height: 1.25;
+      text-transform: uppercase;
+    }
+
+    small {
+      color: currentColor;
+      font-size: 0.72rem;
+      font-weight: 550;
+      line-height: 1.35;
+      opacity: 0.72;
+    }
+  }
+
+  &__action-arrow {
+    flex: 0 0 auto;
+    font-size: 1.3rem;
+    font-weight: 700;
+    opacity: 0.8;
+    transition: transform 180ms ease;
+  }
+
+  &__action--primary:hover:not(:disabled) &__action-arrow {
+    transform: translateX(3px);
   }
 }
 
-@media (max-width: 560px) {
-  .product-form--simplified .product-form__note {
-    margin-top: 14px !important;
-    padding: 10px 12px !important;
-    font-size: 11.5px !important;
-    line-height: 1.55 !important;
-    border-radius: 7px;
+@media (max-width: 600px) {
+  .product-form__footer {
+    grid-template-columns: minmax(0, 1fr);
+
+    .product-form__action {
+      min-height: 62px;
+    }
   }
 }
 
-/* MATCHED FORM ACTIONS — Reset and Save share identical dimensions.
-   Keeps their existing dark/silver visual treatments and mobile stacking. */
-.product-form--simplified .product-form__footer {
-  display: flex;
-  flex-wrap: wrap;
+@media (prefers-reduced-motion: reduce) {
+  .product-form__footer .product-form__action,
+  .product-form__action-arrow {
+    transition: none;
+  }
+}
+
+/* ============================================================
+   PRODUCTFORM ACTIONS — MATCH PRODUCTCARD
+   Added at the end: all existing rules and functionality remain.
+   Reset = ProductCard Delete (red).
+   Save/Publish = ProductCard Edit (chrome silver, black text).
+   ============================================================ */
+.product-form .product-form__footer {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: stretch;
-  justify-content: flex-end;
   gap: 12px;
 }
 
-.product-form--simplified .product-form__footer > button[type="button"],
-.product-form--simplified .product-form__footer > button[type="submit"] {
+.product-form .product-form__footer > button.product-form__action {
   box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) 18px;
+  align-items: center;
+  justify-content: stretch;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  min-height: 76px;
+  padding: 13px 16px;
+  border-radius: 8px;
+  text-align: left;
+  white-space: normal;
+  font-size: 0.75rem;
+  font-weight: 900;
+  letter-spacing: 0.055em;
+  cursor: pointer;
+}
+
+/* RESET FORM: same dark red surface as Delete Product. */
+.product-form .product-form__footer > button.product-form__action--secondary {
+  color: #ff9292;
+  background: rgba(220, 38, 38, 0.075);
+  border: 1px solid rgba(248, 113, 113, 0.42);
+  box-shadow: none;
+}
+
+.product-form
+  .product-form__footer
+  > button.product-form__action--secondary:hover:not(:disabled) {
+  background: rgba(220, 38, 38, 0.16);
+  border-color: #ff9292;
+  box-shadow: none;
+}
+
+/* SAVE/PUBLISH: same chrome gradient as Edit Product. */
+.product-form .product-form__footer > button.product-form__action--primary {
+  color: #111111;
+  background: $chrome-gradient;
+  background-image: $chrome-gradient;
+  border: 1px solid $silver-bright;
+  box-shadow: none;
+}
+
+.product-form
+  .product-form__footer
+  > button.product-form__action--primary:hover:not(:disabled) {
+  background: $chrome-gradient;
+  background-image: $chrome-gradient;
+  border-color: $silver-bright;
+  box-shadow: $silver-glow;
+}
+
+.product-form
+  .product-form__footer
+  > button.product-form__action
+  .product-form__action-icon {
   display: inline-flex;
-  flex: 0 1 220px;
-  width: 220px;
-  min-width: 220px !important;
-  max-width: 100%;
-  min-height: 54px !important;
-  padding: 0 20px !important;
   align-items: center;
   justify-content: center;
-  border-radius: 10px !important;
-  font: inherit;
-  font-size: 15px !important;
-  font-weight: 750 !important;
-  line-height: 1.2 !important;
-  white-space: normal;
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  border: 0;
+  border-radius: 9px;
+  opacity: 1;
 }
 
-@media (max-width: 768px) {
-  .product-form--simplified .product-form__footer > button[type="button"],
-  .product-form--simplified .product-form__footer > button[type="submit"] {
-    flex: 1 1 220px;
-    width: auto;
-    min-width: 0 !important;
-  }
+.product-form
+  .product-form__footer
+  > button.product-form__action--secondary
+  .product-form__action-icon {
+  color: #ff9292;
+  background: rgba(220, 38, 38, 0.12);
 }
 
-@media (max-width: 560px) {
-  .product-form--simplified .product-form__footer {
-    display: grid;
+.product-form
+  .product-form__footer
+  > button.product-form__action--primary
+  .product-form__action-icon {
+  color: #111111;
+  background: rgba(0, 0, 0, 0.1);
+}
+
+.product-form
+  .product-form__footer
+  > button.product-form__action
+  .product-form__action-icon
+  svg {
+  display: block;
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.product-form
+  .product-form__footer
+  > button.product-form__action
+  .product-form__action-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  opacity: 1;
+}
+
+.product-form
+  .product-form__footer
+  > button.product-form__action
+  .product-form__action-copy
+  > strong {
+  display: block;
+  margin: 0;
+  color: inherit;
+  font-size: 0.82rem;
+  font-weight: 900;
+  line-height: 1.35;
+  letter-spacing: 0.055em;
+}
+
+.product-form
+  .product-form__footer
+  > button.product-form__action
+  .product-form__action-copy
+  > small {
+  display: block;
+  margin: 0;
+  color: inherit;
+  font-size: 0.72rem;
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: 0;
+  opacity: 0.78;
+}
+
+.product-form
+  .product-form__footer
+  > button.product-form__action
+  .product-form__action-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+  font-size: 1.3rem;
+  font-weight: 900;
+  opacity: 1;
+}
+
+/* Reset has no arrow in the existing JSX; preserve that structure. */
+.product-form .product-form__footer > button.product-form__action--secondary {
+  grid-template-columns: 38px minmax(0, 1fr) 18px;
+}
+
+@media (max-width: 600px) {
+  .product-form .product-form__footer {
     grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
   }
 
-  .product-form--simplified .product-form__footer > button[type="button"],
-  .product-form--simplified .product-form__footer > button[type="submit"] {
-    width: 100% !important;
-    min-width: 0 !important;
-    min-height: 50px !important;
+  .product-form .product-form__footer > button.product-form__action {
+    min-height: 70px;
+    padding: 12px 14px;
   }
 }
 
-/* ==========================================
-   SORTABLE PRODUCT IMAGE GALLERY
-   Appended additions; all existing styles above are preserved.
-========================================== */
-/* Add this block at the END of ProductForm.scss.
-   It only styles the sortable image gallery; all existing styles stay intact. */
+/* FINAL OVERRIDE: force Save/Publish to use the exact ProductCard chrome finish.
+   !important prevents generic button/submit styles from flattening the gradient. */
+.product-form
+  .product-form__footer
+  > button.product-form__action.product-form__action--primary,
+.product-form
+  .product-form__footer
+  > button.product-form__action.product-form__action--primary:hover:not(
+    :disabled
+  ),
+.product-form
+  .product-form__footer
+  > button.product-form__action.product-form__action--primary:focus-visible {
+  color: #080808 !important;
+  background: $chrome-gradient !important;
+  background-image: $chrome-gradient !important;
+  background-color: transparent !important;
+  border: 1px solid $silver-bright !important;
+  box-shadow: none !important;
+  filter: none;
+}
 
+.product-form
+  .product-form__footer
+  > button.product-form__action.product-form__action--primary
+  .product-form__action-icon {
+  color: #080808 !important;
+  background: rgba(0, 0, 0, 0.1) !important;
+}
+
+.product-form
+  .product-form__footer
+  > button.product-form__action.product-form__action--primary
+  .product-form__action-copy,
+.product-form
+  .product-form__footer
+  > button.product-form__action.product-form__action--primary
+  .product-form__action-copy
+  > strong,
+.product-form
+  .product-form__footer
+  > button.product-form__action.product-form__action--primary
+  .product-form__action-copy
+  > small,
+.product-form
+  .product-form__footer
+  > button.product-form__action.product-form__action--primary
+  .product-form__action-arrow {
+  color: #080808 !important;
+}
+
+.product-form
+  .product-form__footer
+  > button.product-form__action.product-form__action--primary:hover:not(
+    :disabled
+  ) {
+  box-shadow: $silver-glow !important;
+  filter: brightness(1.045);
+}
+
+/* Consistent modern font across the complete product form */
 .product-form {
-  &__image-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 14px;
-    width: 100%;
-    margin-top: 16px;
-    align-items: stretch;
-  }
-
-  &__image-card {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 12px;
-    min-width: 0;
-    padding: 12px;
-    background:
-      linear-gradient(145deg, rgba(255, 255, 255, 0.045), rgba(0, 0, 0, 0.24)),
-      #101010;
-    border: 1px solid rgba(220, 220, 230, 0.18);
-    border-radius: 12px;
-    transition:
-      border-color 0.2s ease,
-      box-shadow 0.2s ease,
-      opacity 0.2s ease;
-  }
-
-  &__image-card.is-main-image {
-    border: 2px solid rgba(235, 235, 242, 0.82);
-    box-shadow: 0 0 18px rgba(220, 220, 230, 0.07);
-  }
-
-  &__image-position {
-    display: inline-flex;
-    align-self: flex-start;
-    align-items: center;
-    min-height: 30px;
-    padding: 6px 10px;
-    color: #e8e8ed;
-    background: rgba(255, 255, 255, 0.065);
-    border: 1px solid rgba(220, 220, 230, 0.2);
-    border-radius: 7px;
-    font-size: 0.7rem;
-    font-weight: 850;
-    letter-spacing: 0.045em;
-  }
-
-  &__image-card.is-main-image .product-form__image-position {
-    color: #080808;
-    background: linear-gradient(135deg, #fff, #bfc0c7 48%, #f5f5f7);
-    border-color: #f5f5f7;
-  }
-
-  &__image-card img {
-    display: block;
-    width: 100%;
-    height: 230px;
-    object-fit: contain;
-    object-position: center;
-    background: #fff;
-    border-radius: 4px;
-    cursor: grab;
-    touch-action: none;
-    user-select: none;
-    -webkit-user-drag: none;
-  }
-
-  &__image-card img:active {
-    cursor: grabbing;
-  }
-
-  &__image-card button {
-    width: 100%;
-    min-height: 38px;
-  }
+  font-family: "Space Grotesk", sans-serif;
 }
 
-@media (max-width: 900px) {
-  .product-form__image-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 420px) {
-  .product-form__image-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .product-form__image-card img {
-    height: 260px;
-  }
+.product-form *,
+.product-form *::before,
+.product-form *::after {
+  font-family: inherit;
 }

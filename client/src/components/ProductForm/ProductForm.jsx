@@ -1,20 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import {
-    DndContext,
-    PointerSensor,
-    KeyboardSensor,
-    closestCenter,
-    useSensor,
-    useSensors,
-} from "@dnd-kit/core";
-import {
-    SortableContext,
-    useSortable,
-    arrayMove,
-    rectSortingStrategy,
-    sortableKeyboardCoordinates,
-} from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
 import { toast } from "react-toastify";
 import "./ProductForm.scss";
 
@@ -53,52 +37,6 @@ function Section({ title, description, children }) {
             </div>
             {children}
         </section>
-    );
-}
-
-
-
-function SortableFormImage({ item, index, onRemove }) {
-    const {
-        attributes,
-        listeners,
-        setNodeRef,
-        transform,
-        transition,
-        isDragging,
-    } = useSortable({ id: item.id });
-
-    const style = {
-        transform: CSS.Transform.toString(transform),
-        transition,
-        zIndex: isDragging ? 5 : "auto",
-        opacity: isDragging ? 0.65 : 1,
-    };
-
-    return (
-        <div
-            ref={setNodeRef}
-            className={`product-form__image-card${index === 0 ? " is-main-image" : ""}`}
-            style={style}
-        >
-            <span className="product-form__image-position">
-                {index === 0 ? "BILD 1 · HUVUDBILD" : `BILD ${index + 1}`}
-            </span>
-            <img
-                src={item.preview}
-                alt={`Product image ${index + 1}`}
-                draggable="false"
-                {...attributes}
-                {...listeners}
-            />
-            <button
-                type="button"
-                onClick={() => onRemove(index)}
-                onPointerDown={(event) => event.stopPropagation()}
-            >
-                Remove
-            </button>
-        </div>
     );
 }
 
@@ -540,28 +478,6 @@ function ProductForm({ onSubmit }) {
     const fileInputRef = useRef(null);
     const submittingRef = useRef(false);
     const objectUrlsRef = useRef(new Set());
-    const imageSensors = useSensors(
-        useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
-        useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
-    );
-
-    const handleImageDragEnd = ({ active, over }) => {
-        if (!over || active.id === over.id) return;
-
-        setImagePreviews((previous) => {
-            const oldIndex = previous.findIndex((item) => item.id === active.id);
-            const newIndex = previous.findIndex((item) => item.id === over.id);
-            if (oldIndex < 0 || newIndex < 0) return previous;
-            return arrayMove(previous, oldIndex, newIndex);
-        });
-
-        setImages((previous) => {
-            const oldIndex = imagePreviews.findIndex((item) => item.id === active.id);
-            const newIndex = imagePreviews.findIndex((item) => item.id === over.id);
-            if (oldIndex < 0 || newIndex < 0) return previous;
-            return arrayMove(previous, oldIndex, newIndex);
-        });
-    };
 
     useEffect(() => {
         const objectUrls = objectUrlsRef.current;
@@ -772,7 +688,7 @@ function ProductForm({ onSubmit }) {
             lowStockThreshold: String(Number(lowStockThreshold)),
             category: categoryPath[0],
             categoryPath: JSON.stringify(categoryPath),
-            subCategory: categoryPath[categoryPath.length - 1],
+            subCategory: categoryPath.length > 1 ? categoryPath[categoryPath.length - 1] : "",
             tags: JSON.stringify(tags.split(",").map((tag) => tag.trim()).filter(Boolean)),
             sizes: JSON.stringify(sizes),
             colors: JSON.stringify(colors),
@@ -930,27 +846,15 @@ function ProductForm({ onSubmit }) {
                         <p>{images.length} of {MAX_IMAGES} images selected · Max 10 MB per image</p>
                     </div>
                     {imagePreviews.length > 0 && (
-                        <DndContext
-                            sensors={imageSensors}
-                            collisionDetection={closestCenter}
-                            onDragEnd={handleImageDragEnd}
-                        >
-                            <SortableContext
-                                items={imagePreviews.map((item) => item.id)}
-                                strategy={rectSortingStrategy}
-                            >
-                                <div className="product-form__image-grid">
-                                    {imagePreviews.map((item, index) => (
-                                        <SortableFormImage
-                                            key={item.id}
-                                            item={item}
-                                            index={index}
-                                            onRemove={handleRemoveImage}
-                                        />
-                                    ))}
+                        <div className="product-form__image-grid">
+                            {imagePreviews.map((item, index) => (
+                                <div className="product-form__image-card" key={item.id}>
+                                    <img src={item.preview} alt={`Product image ${index + 1}`} />
+                                    <p>{index === 0 ? "Main image" : `Image ${index + 1}`}</p>
+                                    <button type="button" onClick={() => handleRemoveImage(index)}>Remove</button>
                                 </div>
-                            </SortableContext>
-                        </DndContext>
+                            ))}
+                        </div>
                     )}
                 </Section>
 
@@ -1149,11 +1053,43 @@ function ProductForm({ onSubmit }) {
                 </details>
 
                 <footer className="product-form__footer">
-                    <button type="button" onClick={resetForm} disabled={submitting}>
-                        Reset form
+                    <button
+                        className="product-form__action product-form__action--secondary"
+                        type="button"
+                        onClick={resetForm}
+                        disabled={submitting}
+                    >
+                        <span className="product-form__action-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none">
+                                <path d="M4 7v5h5M5.5 12a7 7 0 1 0 2-5" />
+                            </svg>
+                        </span>
+                        <span className="product-form__action-copy">
+                            <strong>Reset form</strong>
+                            <small>Clear entered product details</small>
+                        </span>
                     </button>
-                    <button type="submit" disabled={submitting}>
-                        {submitting ? "Saving..." : status === "published" ? "Publish product" : "Save product"}
+                    <button
+                        className="product-form__action product-form__action--primary"
+                        type="submit"
+                        disabled={submitting}
+                    >
+                        <span className="product-form__action-icon" aria-hidden="true">
+                            {submitting ? (
+                                <svg viewBox="0 0 24 24" fill="none">
+                                    <path d="M12 3a9 9 0 1 0 9 9" />
+                                </svg>
+                            ) : (
+                                <svg viewBox="0 0 24 24" fill="none">
+                                    <path d="m5 12 4 4L19 6" />
+                                </svg>
+                            )}
+                        </span>
+                        <span className="product-form__action-copy">
+                            <strong>{submitting ? "Saving..." : status === "published" ? "Publish product" : "Save product"}</strong>
+                            <small>{submitting ? "Please wait" : status === "published" ? "Make this product visible in the store" : "Save your product details"}</small>
+                        </span>
+                        <span className="product-form__action-arrow" aria-hidden="true">→</span>
                     </button>
                 </footer>
             </div>

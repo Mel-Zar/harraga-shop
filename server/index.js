@@ -1,4 +1,3 @@
-
 import dotenv from "dotenv";
 dotenv.config();
 
@@ -70,29 +69,123 @@ app.use(
 // CORS
 // ALLA TILLÅTNA ADRESSER HÄMTAS FRÅN .ENV
 // =========================
-const configuredOrigins = process.env.CORS_ORIGIN
+
+const normalizeOrigin = (origin) =>
+    typeof origin === "string"
+        ? origin.trim().replace(/\/+$/, "")
+        : "";
+
+// Läs origins från .env
+const envOrigins = process.env.CORS_ORIGIN
     ? process.env.CORS_ORIGIN
         .split(",")
-        .map((origin) => origin.trim())
+        .map(normalizeOrigin)
         .filter(Boolean)
     : [];
 
+// Lägg till frontend-adressen som ger CORS-felet.
+// Den tillåts även om den saknas i .env.
+const requiredFrontendOrigins = [
+    "http://192.168.0.5:5174",
+];
+
+// Slå ihop origins och ta bort dubletter
+const configuredOrigins = [
+    ...new Set([
+        ...envOrigins,
+        ...requiredFrontendOrigins,
+    ]),
+];
+
+console.log(
+    "✅ Allowed CORS origins:",
+    configuredOrigins
+);
+
+// Kontrollera om origin är tillåten
+const isCorsOriginAllowed = (origin) => {
+    if (!origin) {
+        return true;
+    }
+
+    const normalizedOrigin = normalizeOrigin(origin);
+
+    return configuredOrigins.includes(normalizedOrigin);
+};
+
+// CORS middleware
 app.use(
     cors({
         origin: (origin, callback) => {
-            // Tillåt anrop utan Origin-header, exempelvis vissa
-            // server-till-server-anrop och lokala verktyg.
-            if (!origin || configuredOrigins.includes(origin)) {
+            // Tillåt anrop utan Origin-header,
+            // exempelvis server-till-server.
+            if (!origin) {
                 return callback(null, true);
             }
 
-            return callback(
-                new Error(`CORS blocked origin: ${origin}`)
+            const normalizedOrigin = normalizeOrigin(origin);
+
+            const isAllowed = configuredOrigins.includes(
+                normalizedOrigin
             );
+
+            if (!isAllowed) {
+                console.error(
+                    "❌ CORS blocked origin:",
+                    JSON.stringify(origin)
+                );
+
+                console.error(
+                    "✅ Allowed CORS origins:",
+                    configuredOrigins
+                );
+
+                return callback(null, false);
+            }
+
+            return callback(null, true);
         },
+
         credentials: true,
+
+        // Behåll manuell OPTIONS-handler nedanför
+        preflightContinue: true,
+
+        optionsSuccessStatus: 204,
     })
 );
+
+// Hantera preflight uttryckligen efter att CORS
+// har satt sina headers.
+app.use((req, res, next) => {
+    if (req.method !== "OPTIONS") {
+        return next();
+    }
+
+    const origin = req.headers.origin;
+
+    const isAllowed = isCorsOriginAllowed(origin);
+
+    if (!isAllowed) {
+        console.error(
+            "❌ CORS preflight blocked:",
+            JSON.stringify(origin)
+        );
+
+        console.error(
+            "✅ Allowed CORS origins:",
+            configuredOrigins
+        );
+
+        return res.status(403).json({
+            message: "CORS origin not allowed",
+            origin,
+        });
+    }
+
+    // cors-middleware har redan satt CORS-headers.
+    return res.sendStatus(204);
+});
 
 // =====================================================
 // STRIPE WEBHOOK
@@ -303,6 +396,7 @@ app.listen(
         console.log(
             `🚀 Server running on port ${PORT}`
         );
+
         console.log(
             "✅ Allowed CORS origins:",
             configuredOrigins

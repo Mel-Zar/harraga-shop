@@ -3048,3 +3048,1535 @@ form.product-edit.admin-product-card {
     transition: none;
   }
 }
+
+/* ============================================================
+   PRODUCT EDIT ACTION BUTTONS — LAYOUT + RED THEME FIX
+   Appended override only. Keeps all existing selectors,
+   form fields, handlers and responsive rules intact.
+   ============================================================ */
+
+.product-edit .admin-product-card__actions {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  align-items: stretch !important;
+  gap: 14px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+.product-edit .admin-product-card__actions > button,
+.product-edit .admin-product-card__actions > button.admin-product-card__edit,
+.product-edit .admin-product-card__actions > button.admin-product-card__delete {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 10px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  min-height: 76px !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 16px 22px !important;
+  box-sizing: border-box !important;
+
+  color: #ff9292 !important;
+  background: rgba(220, 38, 38, 0.085) !important;
+  background-image: none !important;
+  border: 1px solid rgba(248, 113, 113, 0.48) !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+
+  font-family: inherit !important;
+  font-size: clamp(0.82rem, 1vw, 0.95rem) !important;
+  font-weight: 850 !important;
+  line-height: 1.35 !important;
+  letter-spacing: 0.025em !important;
+  text-align: center !important;
+  text-transform: none !important;
+  white-space: normal !important;
+  word-break: normal !important;
+  overflow-wrap: normal !important;
+
+  cursor: pointer;
+  transition:
+    background 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease !important;
+}
+
+.product-edit .admin-product-card__actions > button:hover:not(:disabled) {
+  color: #ffb0b0 !important;
+  background: rgba(220, 38, 38, 0.17) !important;
+  background-image: none !important;
+  border-color: #ff9292 !important;
+  box-shadow: 0 7px 22px rgba(220, 38, 38, 0.13) !important;
+  transform: translateY(-2px);
+}
+
+.product-edit .admin-product-card__actions > button:active:not(:disabled) {
+  transform: translateY(0) scale(0.99);
+}
+
+.product-edit .admin-product-card__actions > button:focus-visible {
+  outline: 2px solid #ff9292 !important;
+  outline-offset: 3px !important;
+}
+
+/* Prevent nested labels/icons from collapsing into narrow vertical columns. */
+.product-edit .admin-product-card__actions > button > *,
+.product-edit .admin-product-card__actions > button span,
+.product-edit .admin-product-card__actions > button strong,
+.product-edit .admin-product-card__actions > button small {
+  flex: 0 1 auto !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  color: inherit !important;
+  text-align: inherit !important;
+  white-space: normal !important;
+  word-break: normal !important;
+  overflow-wrap: normal !important;
+}
+
+.product-edit .admin-product-card__actions > button svg {
+  display: block;
+  flex: 0 0 auto;
+  width: 19px;
+  height: 19px;
+  color: inherit;
+  stroke: currentColor;
+}
+
+/* Narrow screens: stack full-width buttons without squeezing their labels. */
+@media (max-width: 760px) {
+  .product-edit .admin-product-card__actions {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 10px !important;
+  }
+
+  .product-edit .admin-product-card__actions > button {
+    min-height: 66px !important;
+    padding: 14px 18px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-edit .admin-product-card__actions > button {
+    transition: none !important;
+  }
+}
+
+/* ============================================================
+   PRODUCT EDIT — MATCH PRODUCTCARD ACTION BUTTON COLORS
+   Exact same red palette as ProductCard's Edit/Delete buttons.
+   Color-only override: the corrected button layout above remains.
+   ============================================================ */
+
+.product-edit .admin-product-card__actions .admin-product-card__edit,
+.product-edit .admin-product-card__actions .admin-product-card__delete {
+  color: #ff9292 !important;
+  background: rgba(220, 38, 38, 0.075) !important;
+  background-image: none !important;
+  border: 1px solid rgba(248, 113, 113, 0.42) !important;
+  box-shadow: none !important;
+}
+
+.product-edit
+  .admin-product-card__actions
+  .admin-product-card__edit:hover:not(:disabled),
+.product-edit
+  .admin-product-card__actions
+  .admin-product-card__delete:hover:not(:disabled) {
+  color: #ffaaaa !important;
+  background: rgba(220, 38, 38, 0.16) !important;
+  background-image: none !important;
+  border-color: #ff9292 !important;
+  box-shadow: 0 0 18px rgba(248, 113, 113, 0.18) !important;
+}
+
+.product-edit
+  .admin-product-card__actions
+  .admin-product-card__edit
+  .admin-product-card__action-icon,
+.product-edit
+  .admin-product-card__actions
+  .admin-product-card__delete
+  .admin-product-card__action-icon {
+  color: #ff9292 !important;
+  background: rgba(220, 38, 38, 0.12) !important;
+}
+
+.product-edit
+  .admin-product-card__actions
+  .admin-product-card__edit
+  .admin-product-card__action-copy,
+.product-edit
+  .admin-product-card__actions
+  .admin-product-card__edit
+  .admin-product-card__action-copy
+  strong,
+.product-edit
+  .admin-product-card__actions
+  .admin-product-card__edit
+  .admin-product-card__action-copy
+  small,
+.product-edit
+  .admin-product-card__actions
+  .admin-product-card__edit
+  .admin-product-card__action-arrow,
+.product-edit
+  .admin-product-card__actions
+  .admin-product-card__delete
+  .admin-product-card__action-copy,
+.product-edit
+  .admin-product-card__actions
+  .admin-product-card__delete
+  .admin-product-card__action-copy
+  strong,
+.product-edit
+  .admin-product-card__actions
+  .admin-product-card__delete
+  .admin-product-card__action-copy
+  small,
+.product-edit
+  .admin-product-card__actions
+  .admin-product-card__delete
+  .admin-product-card__action-arrow {
+  color: #ff9292 !important;
+}
+
+/* ============================================================
+   FINAL RESTORE — EXACT PRODUCTCARD COLOR PAIRING
+   Edit = silver chrome; Delete = dark red.
+   This matches the supplied ProductCard reference screenshot.
+   Existing layout, sizing, spacing and behavior are untouched.
+   ============================================================ */
+
+.product-edit .admin-product-card__actions > button.admin-product-card__edit {
+  color: #080808 !important;
+  background: $chrome-gradient !important;
+  background-image: $chrome-gradient !important;
+  background-color: transparent !important;
+  border: 1px solid $silver-bright !important;
+  box-shadow: none !important;
+}
+
+.product-edit
+  .admin-product-card__actions
+  > button.admin-product-card__edit:hover:not(:disabled) {
+  color: #080808 !important;
+  background: $chrome-gradient !important;
+  background-image: $chrome-gradient !important;
+  border-color: $silver-bright !important;
+  box-shadow: $silver-glow !important;
+}
+
+.product-edit
+  .admin-product-card__actions
+  > button.admin-product-card__edit:focus-visible {
+  outline-color: $silver-bright !important;
+}
+
+.product-edit .admin-product-card__actions > button.admin-product-card__delete {
+  color: #ff9292 !important;
+  background: rgba(220, 38, 38, 0.075) !important;
+  background-image: none !important;
+  background-color: rgba(220, 38, 38, 0.075) !important;
+  border: 1px solid rgba(248, 113, 113, 0.42) !important;
+  box-shadow: none !important;
+}
+
+.product-edit
+  .admin-product-card__actions
+  > button.admin-product-card__delete:hover:not(:disabled) {
+  color: #ffaaaa !important;
+  background: rgba(220, 38, 38, 0.16) !important;
+  background-image: none !important;
+  border-color: #ff9292 !important;
+  box-shadow: 0 0 18px rgba(248, 113, 113, 0.18) !important;
+}
+
+.product-edit
+  .admin-product-card__actions
+  > button.admin-product-card__edit
+  svg {
+  color: #080808 !important;
+  stroke: currentColor;
+}
+
+.product-edit
+  .admin-product-card__actions
+  > button.admin-product-card__delete
+  svg {
+  color: #ff9292 !important;
+  stroke: currentColor;
+}
+
+/* ============================================================
+   PRODUCT EDIT — POLISHED ACTION BUTTONS
+   Match ProductCard's left icon / title / right arrow layout.
+   The JSX is intentionally unchanged; icons are CSS decoration.
+   Cancel remains red, Save remains silver chrome.
+   ============================================================ */
+
+.product-edit .admin-product-card__actions {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  align-items: stretch !important;
+  gap: 12px !important;
+  width: 100% !important;
+}
+
+.product-edit .admin-product-card__actions > button.admin-product-card__delete,
+.product-edit .admin-product-card__actions > button.admin-product-card__edit {
+  position: relative !important;
+  display: grid !important;
+  grid-template-columns: 42px minmax(0, 1fr) 20px !important;
+  align-items: center !important;
+  justify-content: stretch !important;
+  gap: 14px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 76px !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 14px 20px !important;
+  box-sizing: border-box !important;
+  border-radius: 10px !important;
+
+  font-family: inherit !important;
+  font-size: 0.9rem !important;
+  font-weight: 850 !important;
+  line-height: 1.35 !important;
+  letter-spacing: 0.035em !important;
+  text-align: left !important;
+  text-transform: none !important;
+  white-space: normal !important;
+  overflow-wrap: break-word !important;
+  word-break: normal !important;
+
+  cursor: pointer !important;
+  transition:
+    background 180ms ease,
+    background-image 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease !important;
+}
+
+/* CSS-drawn icon tile and arrow recreate the ProductCard button structure
+   without changing the existing React markup or click handlers. */
+.product-edit
+  .admin-product-card__actions
+  > button.admin-product-card__delete::before,
+.product-edit
+  .admin-product-card__actions
+  > button.admin-product-card__edit::before {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  font-size: 1.2rem;
+  font-weight: 800;
+  line-height: 1;
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.product-edit
+  .admin-product-card__actions
+  > button.admin-product-card__delete::after,
+.product-edit
+  .admin-product-card__actions
+  > button.admin-product-card__edit::after {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  grid-column: 3;
+  grid-row: 1;
+  content: "→";
+  font-size: 1.35rem;
+  font-weight: 900;
+  line-height: 1;
+}
+
+/* Cancel Editing — same red treatment as ProductCard Delete Product. */
+.product-edit .admin-product-card__actions > button.admin-product-card__delete {
+  grid-template-areas: "icon label arrow" !important;
+  color: #ff9292 !important;
+  background: rgba(220, 38, 38, 0.075) !important;
+  background-image: none !important;
+  border: 1px solid rgba(248, 113, 113, 0.42) !important;
+  box-shadow: none !important;
+}
+
+.product-edit
+  .admin-product-card__actions
+  > button.admin-product-card__delete::before {
+  content: "×";
+  color: #ff9292;
+  background: rgba(220, 38, 38, 0.12);
+}
+
+.product-edit
+  .admin-product-card__actions
+  > button.admin-product-card__delete::after {
+  color: #ff9292;
+}
+
+/* Save Changes — same chrome finish as ProductCard Edit Product. */
+.product-edit .admin-product-card__actions > button.admin-product-card__edit {
+  color: #080808 !important;
+  background: $chrome-gradient !important;
+  background-image: $chrome-gradient !important;
+  background-color: transparent !important;
+  border: 1px solid $silver-bright !important;
+  box-shadow: none !important;
+}
+
+.product-edit
+  .admin-product-card__actions
+  > button.admin-product-card__edit::before {
+  content: "✓";
+  color: #080808;
+  background: rgba(0, 0, 0, 0.1);
+}
+
+.product-edit
+  .admin-product-card__actions
+  > button.admin-product-card__edit::after {
+  color: #080808;
+}
+
+.product-edit
+  .admin-product-card__actions
+  > button.admin-product-card__delete:hover:not(:disabled) {
+  color: #ffaaaa !important;
+  background: rgba(220, 38, 38, 0.16) !important;
+  background-image: none !important;
+  border-color: #ff9292 !important;
+  box-shadow: 0 0 18px rgba(248, 113, 113, 0.18) !important;
+  transform: translateY(-2px);
+}
+
+.product-edit
+  .admin-product-card__actions
+  > button.admin-product-card__edit:hover:not(:disabled) {
+  color: #080808 !important;
+  background: $chrome-gradient !important;
+  background-image: $chrome-gradient !important;
+  border-color: $silver-bright !important;
+  box-shadow: $silver-glow !important;
+  transform: translateY(-2px);
+}
+
+.product-edit .admin-product-card__actions > button:active:not(:disabled) {
+  transform: scale(0.99) !important;
+}
+
+.product-edit .admin-product-card__actions > button:focus-visible {
+  outline: 2px solid currentColor !important;
+  outline-offset: 3px !important;
+}
+
+.product-edit .admin-product-card__actions > button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed !important;
+  transform: none !important;
+}
+
+@media (max-width: 600px) {
+  .product-edit .admin-product-card__actions {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 10px !important;
+  }
+
+  .product-edit
+    .admin-product-card__actions
+    > button.admin-product-card__delete,
+  .product-edit .admin-product-card__actions > button.admin-product-card__edit {
+    min-height: 68px !important;
+    padding: 12px 16px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-edit .admin-product-card__actions > button {
+    transition: none !important;
+  }
+}
+
+/* ============================================================
+   PRODUCT EDIT — FINAL BUTTON ORDER
+   Save Changes on the LEFT, Cancel Editing on the RIGHT.
+   The JSX order and all React handlers remain unchanged.
+   ============================================================ */
+
+.product-edit .admin-product-card__actions {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  grid-template-areas: "save cancel" !important;
+  direction: ltr !important;
+  align-items: stretch !important;
+  gap: 12px !important;
+}
+
+.product-edit .admin-product-card__actions > button.admin-product-card__edit {
+  grid-area: save !important;
+  direction: ltr !important;
+}
+
+.product-edit .admin-product-card__actions > button.admin-product-card__delete {
+  grid-area: cancel !important;
+  direction: ltr !important;
+}
+
+@media (max-width: 600px) {
+  .product-edit .admin-product-card__actions {
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-areas:
+      "save"
+      "cancel" !important;
+  }
+}
+
+/* ============================================================
+   PRODUCT EDIT ACTION BUTTONS — MATCH PRODUCT CARD TYPOGRAPHY
+   Real icon/title/description/arrow markup mirrors ProductCard.
+   Appended overrides only; existing form and responsive styles stay.
+   ============================================================ */
+
+.product-edit .admin-product-card__actions > button.admin-product-card__edit,
+.product-edit .admin-product-card__actions > button.admin-product-card__delete {
+  display: grid !important;
+  grid-template-columns: 38px minmax(0, 1fr) 18px !important;
+  grid-template-areas: "icon copy arrow" !important;
+  align-items: center !important;
+  justify-content: stretch !important;
+  gap: 12px !important;
+  min-height: 76px !important;
+  padding: 13px 16px !important;
+  text-align: left !important;
+  font-family: $font-body !important;
+  font-size: 0.82rem !important;
+  font-weight: 900 !important;
+  line-height: 1.35 !important;
+  letter-spacing: normal !important;
+  text-transform: none !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
+}
+
+.product-edit
+  .admin-product-card__actions
+  > button.admin-product-card__edit::before,
+.product-edit
+  .admin-product-card__actions
+  > button.admin-product-card__delete::before,
+.product-edit
+  .admin-product-card__actions
+  > button.admin-product-card__edit::after,
+.product-edit
+  .admin-product-card__actions
+  > button.admin-product-card__delete::after {
+  content: none !important;
+  display: none !important;
+}
+
+.product-edit .admin-product-card__actions .admin-product-card__action-icon {
+  grid-area: icon;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 38px !important;
+  height: 38px !important;
+  border-radius: 9px !important;
+  flex: 0 0 38px !important;
+}
+
+.product-edit
+  .admin-product-card__actions
+  .admin-product-card__action-icon
+  svg {
+  display: block !important;
+  width: 19px !important;
+  height: 19px !important;
+  fill: none !important;
+  stroke: currentColor !important;
+  stroke-width: 1.8 !important;
+  stroke-linecap: round !important;
+  stroke-linejoin: round !important;
+}
+
+.product-edit .admin-product-card__actions .admin-product-card__action-copy {
+  grid-area: copy;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  min-width: 0 !important;
+  width: 100% !important;
+  line-height: 1.35 !important;
+  text-align: left !important;
+}
+
+.product-edit
+  .admin-product-card__actions
+  .admin-product-card__action-copy
+  > strong {
+  display: block !important;
+  margin: 0 !important;
+  font-family: $font-body !important;
+  font-size: 0.82rem !important;
+  font-weight: 900 !important;
+  line-height: 1.35 !important;
+  letter-spacing: 0.055em !important;
+  text-align: left !important;
+  overflow-wrap: anywhere !important;
+}
+
+.product-edit
+  .admin-product-card__actions
+  .admin-product-card__action-copy
+  > small {
+  display: block !important;
+  margin: 0 !important;
+  font-family: $font-body !important;
+  font-size: 0.72rem !important;
+  font-weight: 500 !important;
+  line-height: 1.45 !important;
+  letter-spacing: 0 !important;
+  text-align: left !important;
+  text-transform: none !important;
+  overflow-wrap: anywhere !important;
+}
+
+.product-edit .admin-product-card__actions .admin-product-card__action-arrow {
+  grid-area: arrow;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-family: $font-body !important;
+  font-size: 1.15rem !important;
+  font-weight: 900 !important;
+  line-height: 1 !important;
+  transition: transform 0.2s ease !important;
+}
+
+.product-edit
+  .admin-product-card__actions
+  > button:hover:not(:disabled)
+  .admin-product-card__action-arrow {
+  transform: translateX(3px);
+}
+
+.product-edit .admin-product-card__actions > button.admin-product-card__edit {
+  color: #080808 !important;
+}
+
+.product-edit
+  .admin-product-card__actions
+  > button.admin-product-card__edit
+  .admin-product-card__action-icon {
+  color: #080808 !important;
+  background: rgba(0, 0, 0, 0.1) !important;
+}
+
+.product-edit
+  .admin-product-card__actions
+  > button.admin-product-card__edit
+  .admin-product-card__action-copy
+  > strong {
+  color: #080808 !important;
+}
+
+.product-edit
+  .admin-product-card__actions
+  > button.admin-product-card__edit
+  .admin-product-card__action-copy
+  > small {
+  color: rgba(17, 17, 17, 0.78) !important;
+}
+
+.product-edit
+  .admin-product-card__actions
+  > button.admin-product-card__edit
+  .admin-product-card__action-arrow {
+  color: #080808 !important;
+}
+
+.product-edit
+  .admin-product-card__actions
+  > button.admin-product-card__delete
+  .admin-product-card__action-icon {
+  color: #ff9292 !important;
+  background: rgba(220, 38, 38, 0.12) !important;
+}
+
+.product-edit
+  .admin-product-card__actions
+  > button.admin-product-card__delete
+  .admin-product-card__action-copy
+  > strong {
+  color: #ff9292 !important;
+}
+
+.product-edit
+  .admin-product-card__actions
+  > button.admin-product-card__delete
+  .admin-product-card__action-copy
+  > small {
+  color: rgba(255, 146, 146, 0.78) !important;
+}
+
+.product-edit
+  .admin-product-card__actions
+  > button.admin-product-card__delete
+  .admin-product-card__action-arrow {
+  color: #ff9292 !important;
+}
+
+@media (max-width: 600px) {
+  .product-edit .admin-product-card__actions > button.admin-product-card__edit,
+  .product-edit
+    .admin-product-card__actions
+    > button.admin-product-card__delete {
+    min-height: 70px !important;
+    padding: 12px 14px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-edit .admin-product-card__actions .admin-product-card__action-arrow {
+    transition: none !important;
+  }
+}
+
+/* HARRAGA responsive stock + gallery refinement (append-only override) */
+.product-edit .admin-product-card__stock {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: clamp(12px, 2vw, 22px);
+}
+
+.product-edit .admin-product-card__stock-heading {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 0 0 12px;
+  color: #f2f2f5;
+  font-family: inherit;
+  font-size: clamp(1rem, 1.8vw, 1.2rem);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.35;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.product-edit .product-edit__image-sort-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  align-items: stretch;
+  gap: clamp(12px, 2vw, 18px);
+}
+
+.product-edit .product-edit__sortable-image {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  padding: clamp(12px, 2vw, 18px);
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 12px;
+}
+
+.product-edit .product-edit__sortable-image-preview {
+  width: 100%;
+  min-width: 0;
+}
+
+.product-edit .product-edit__sortable-image img.product-gallery__image {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: clamp(180px, 28vw, 320px);
+  object-fit: contain;
+  background: #080808;
+  border-radius: 8px;
+}
+
+.product-edit .product-edit__image-position {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.product-edit .product-edit__image-remove {
+  align-self: flex-start;
+  max-width: 100%;
+}
+
+@media (max-width: 720px) {
+  .product-edit .admin-product-card__stock {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .product-edit .admin-product-card__basic-info,
+  .product-edit .admin-product-card__pricing,
+  .product-edit .admin-product-card__categories,
+  .product-edit .admin-product-card__variants,
+  .product-edit .admin-product-card__shipping,
+  .product-edit .admin-product-card__seo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .product-edit .product-edit__image-sort-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .product-edit .product-edit__sortable-image img.product-gallery__image {
+    height: clamp(220px, 65vw, 360px);
+  }
+}
+
+/* =====================================================
+   HARRAGA — PROFESSIONAL SECTION HEADINGS + RESPONSIVE
+   Append-only refinement. Existing edit controls remain.
+===================================================== */
+.product-edit,
+.product-edit.admin-product-card {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  color: #f2f2f4;
+  background: linear-gradient(145deg, #151515 0%, #0c0c0c 100%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  box-shadow: 0 16px 42px rgba(0, 0, 0, 0.38);
+  overflow: visible;
+  overflow-wrap: anywhere;
+}
+
+.product-edit::before,
+.product-edit.admin-product-card::before {
+  content: none;
+  display: none;
+}
+
+.product-edit:hover,
+.product-edit.admin-product-card:hover {
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.44);
+  transform: none;
+}
+
+.product-edit .admin-product-card__section-heading,
+.product-edit .admin-product-card__stock-heading,
+.product-edit .admin-product-card__shipping h4,
+.product-edit .admin-product-card__seo h4 {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-width: 0;
+  margin: 0 0 4px;
+  padding: 0 0 12px;
+  color: #f2f2f5;
+  font-family: $font-heading;
+  font-size: clamp(1rem, 1.35vw, 1.2rem);
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0.025em;
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.product-edit .admin-product-card__label {
+  color: #a1a1aa;
+  font-family: $font-body;
+  font-size: clamp(0.66rem, 0.8vw, 0.74rem);
+  font-weight: 700;
+  letter-spacing: 0.095em;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.product-edit .admin-product-card__basic-info,
+.product-edit .admin-product-card__pricing,
+.product-edit .admin-product-card__categories,
+.product-edit .admin-product-card__variants,
+.product-edit .admin-product-card__stock,
+.product-edit .admin-product-card__gallery,
+.product-edit .admin-product-card__shipping,
+.product-edit .admin-product-card__seo,
+.product-edit .admin-product-card__description,
+.product-edit .admin-product-card__tags {
+  min-width: 0;
+  max-width: 100%;
+  background: rgba(255, 255, 255, 0.025);
+  border-color: rgba(255, 255, 255, 0.095);
+  box-shadow: none;
+}
+
+.product-edit .admin-product-card__basic-info {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 18px;
+}
+
+.product-edit .admin-product-card__pricing {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 14px;
+}
+
+.product-edit .admin-product-card__categories {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  align-items: start;
+  gap: 18px;
+}
+
+.product-edit .admin-product-card__variants {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 18px;
+}
+
+.product-edit .admin-product-card__stock {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 16px;
+}
+
+.product-edit .admin-product-card__gallery > .admin-product-card__label,
+.product-edit .admin-product-card__tags > .admin-product-card__label {
+  display: block;
+  margin: 0 0 14px;
+  padding: 0 0 12px;
+  color: #f2f2f5;
+  font-family: $font-heading;
+  font-size: clamp(0.95rem, 1.25vw, 1.12rem);
+  font-weight: 700;
+  letter-spacing: 0.025em;
+  line-height: 1.4;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.product-edit .admin-product-card__basic-info > div,
+.product-edit .admin-product-card__pricing > div,
+.product-edit .admin-product-card__categories > div,
+.product-edit .admin-product-card__variants > div,
+.product-edit .admin-product-card__stock > div,
+.product-edit .admin-product-card__shipping > div,
+.product-edit .admin-product-card__seo > div {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.product-edit .admin-product-card__basic-info strong,
+.product-edit .admin-product-card__pricing strong,
+.product-edit .admin-product-card__categories strong,
+.product-edit .admin-product-card__variants strong,
+.product-edit .admin-product-card__stock strong,
+.product-edit .admin-product-card__shipping strong,
+.product-edit .admin-product-card__seo strong,
+.product-edit .admin-product-card__description p {
+  color: #e7e7eb;
+  font-family: $font-body;
+  overflow-wrap: anywhere;
+}
+
+.product-edit .admin-product-card__status {
+  flex-shrink: 0;
+  max-width: 100%;
+}
+
+.product-edit .admin-product-card__gallery img,
+.product-edit .admin-product-card__gallery video,
+.product-edit .admin-product-card__gallery picture,
+.product-edit .admin-product-card__gallery > * {
+  max-width: 100%;
+}
+
+@media (max-width: 900px) {
+  .product-edit .admin-product-card__basic-info,
+  .product-edit .admin-product-card__pricing,
+  .product-edit .admin-product-card__stock {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .product-edit .admin-product-card__categories {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .product-edit,
+  .product-edit.admin-product-card {
+    gap: 12px;
+    padding: 12px;
+    border-radius: 12px;
+  }
+
+  .product-edit .admin-product-card__basic-info,
+  .product-edit .admin-product-card__pricing,
+  .product-edit .admin-product-card__categories,
+  .product-edit .admin-product-card__variants,
+  .product-edit .admin-product-card__stock,
+  .product-edit .admin-product-card__shipping,
+  .product-edit .admin-product-card__seo {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 14px;
+  }
+
+  .product-edit .admin-product-card__section-heading,
+  .product-edit .admin-product-card__stock-heading,
+  .product-edit .admin-product-card__shipping h4,
+  .product-edit .admin-product-card__seo h4 {
+    font-size: 1rem;
+    padding-bottom: 10px;
+  }
+
+  .product-edit .admin-product-card__header {
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .product-edit .product-edit__heading {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .product-edit .admin-product-card__status {
+    white-space: normal;
+  }
+
+  .product-edit .admin-product-card__gallery > .admin-product-card__label,
+  .product-edit .admin-product-card__tags > .admin-product-card__label {
+    font-size: 0.98rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .product-edit,
+  .product-edit.admin-product-card {
+    padding: 10px;
+  }
+
+  .product-edit .admin-product-card__basic-info,
+  .product-edit .admin-product-card__pricing,
+  .product-edit .admin-product-card__categories,
+  .product-edit .admin-product-card__variants,
+  .product-edit .admin-product-card__stock,
+  .product-edit .admin-product-card__shipping,
+  .product-edit .admin-product-card__seo,
+  .product-edit .admin-product-card__gallery,
+  .product-edit .admin-product-card__description,
+  .product-edit .admin-product-card__tags {
+    padding: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-edit,
+  .product-edit * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* =====================================================================
+   PRODUCTFORM COLOR MATCH — COLOR OVERRIDES ONLY
+   Added after the original stylesheet. No existing selectors, layout,
+   spacing, components, fields, or behavior are removed.
+   Palette copied from ProductForm.scss.
+===================================================================== */
+
+/* Main card surface: same dark gradient and restrained border as ProductForm. */
+.admin-product-card {
+  color: $text-color !important;
+  background:
+    radial-gradient(
+      ellipse at 50% 0%,
+      rgba(255, 255, 255, 0.075),
+      transparent 48%
+    ),
+    linear-gradient(145deg, #141414, #050505) !important;
+  border-color: $silver-border !important;
+  border-image: none !important;
+}
+
+/* Remove only the silver color strip; preserve the pseudo-element and layout. */
+.admin-product-card::before,
+.product-edit::before {
+  background: transparent !important;
+}
+
+.admin-product-card:hover {
+  border-color: $silver-border !important;
+}
+
+/* ProductEdit outer surface follows ProductForm exactly, without a chrome frame. */
+.product-edit,
+.product-edit.admin-product-card {
+  color: $text-color !important;
+  background:
+    radial-gradient(
+      ellipse at 50% 0%,
+      rgba(255, 255, 255, 0.075),
+      transparent 48%
+    ),
+    linear-gradient(145deg, #141414, #050505) !important;
+  border-color: $silver-border !important;
+  border-image: none !important;
+}
+
+/* All information sections use the same surface as ProductForm sections. */
+.admin-product-card__basic-info,
+.admin-product-card__description,
+.admin-product-card__pricing,
+.admin-product-card__categories,
+.admin-product-card__tags,
+.admin-product-card__variants,
+.admin-product-card__stock,
+.admin-product-card__gallery,
+.admin-product-card__shipping,
+.admin-product-card__seo,
+.product-edit .admin-product-card__basic-info,
+.product-edit .admin-product-card__description,
+.product-edit .admin-product-card__pricing,
+.product-edit .admin-product-card__categories,
+.product-edit .admin-product-card__tags,
+.product-edit .admin-product-card__variants,
+.product-edit .admin-product-card__stock,
+.product-edit .admin-product-card__gallery,
+.product-edit .admin-product-card__shipping,
+.product-edit .admin-product-card__seo {
+  color: $text-color !important;
+  background: linear-gradient(145deg, #191919, #0b0b0b) !important;
+  border-color: rgba(220, 220, 230, 0.28) !important;
+}
+
+/* Price/value panels and image-sort surfaces use the same black field surface. */
+.admin-product-card__pricing .admin-product-card__price,
+.product-edit .admin-product-card__pricing .admin-product-card__price,
+.product-edit .product-edit__image-sort-list,
+.product-edit .product-edit__sortable-image,
+.product-edit .product-edit__sortable-image-preview {
+  color: $text-color !important;
+  background: #080808 !important;
+  border-color: rgba(220, 220, 230, 0.38) !important;
+}
+
+/* Form fields match ProductForm's black inputs and silver outline. */
+.admin-product-card input:not([type="checkbox"]),
+.admin-product-card textarea,
+.admin-product-card select,
+.product-edit input:not([type="checkbox"]),
+.product-edit textarea,
+.product-edit select {
+  color: $text-color !important;
+  background: #080808 !important;
+  border-color: rgba(220, 220, 230, 0.38) !important;
+}
+
+.admin-product-card input:not([type="checkbox"]):focus,
+.admin-product-card textarea:focus,
+.admin-product-card select:focus,
+.product-edit input:not([type="checkbox"]):focus,
+.product-edit textarea:focus,
+.product-edit select:focus {
+  border-color: rgba(255, 255, 255, 0.65) !important;
+  outline-color: $silver-bright !important;
+}
+
+/* Keep labels and supporting copy on ProductForm's silver text palette. */
+.admin-product-card .admin-product-card__label,
+.admin-product-card .admin-product-card__field-label,
+.product-edit .admin-product-card__label,
+.product-edit .admin-product-card__field-label {
+  color: $silver !important;
+}
+
+.admin-product-card .admin-product-card__header h3,
+.admin-product-card .admin-product-card__section-title,
+.product-edit .admin-product-card__header h3,
+.product-edit .admin-product-card__section-title {
+  color: $silver-bright !important;
+}
+
+/* =========================================================
+   PRODUCTFORM COLOR MATCH — COLOR ONLY
+   Reuses the exact palette from ProductForm.scss.
+   Existing layout, spacing, responsive rules and functionality
+   are intentionally left unchanged.
+========================================================= */
+
+/* Outer surface — exact ProductForm background and border tones. */
+.admin-product-card {
+  color: $text-color !important;
+  background:
+    radial-gradient(
+      ellipse at 50% 0%,
+      rgba(255, 255, 255, 0.075),
+      transparent 48%
+    ),
+    linear-gradient(145deg, #141414, #050505) !important;
+  border-color: $silver-border !important;
+  box-shadow:
+    0 20px 55px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
+}
+
+/* Disable the separate chrome top strip so the surface stays uniform. */
+.admin-product-card::before {
+  background: transparent !important;
+  opacity: 0 !important;
+}
+
+/* Every information section uses ProductForm's exact section surface. */
+.admin-product-card__basic-info,
+.admin-product-card__description,
+.admin-product-card__pricing,
+.admin-product-card__categories,
+.admin-product-card__tags,
+.admin-product-card__variants,
+.admin-product-card__stock,
+.admin-product-card__gallery,
+.admin-product-card__shipping,
+.admin-product-card__seo {
+  background: linear-gradient(145deg, #191919, #0b0b0b) !important;
+  border-color: rgba(220, 220, 230, 0.28) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035) !important;
+}
+
+/* Price tiles use the same section surface; no separate silver fill. */
+.admin-product-card__pricing > div,
+.admin-product-card__pricing .admin-product-card__price {
+  background: linear-gradient(145deg, #191919, #0b0b0b) !important;
+  border-color: rgba(220, 220, 230, 0.28) !important;
+}
+
+/* ProductEdit's form controls match ProductForm's #080808 controls. */
+.product-edit input:not([type="checkbox"]):not([type="file"]),
+.product-edit textarea,
+.product-edit select,
+.product-edit .product-edit__number-control,
+.product-edit .product-edit__number-input,
+.product-edit .product-edit__number-buttons,
+.product-edit .product-edit__number-button {
+  color: $text-color !important;
+  background-color: #080808 !important;
+}
+
+.product-edit input:not([type="checkbox"]):not([type="file"]),
+.product-edit textarea,
+.product-edit select,
+.product-edit .product-edit__number-control {
+  border-color: rgba(220, 220, 230, 0.38) !important;
+}
+
+/* Image uploader and sortable image tiles use the same dark form surfaces. */
+.product-edit .product-edit__image-upload,
+.product-edit .product-edit__sortable-image,
+.product-edit .product-edit__image-sort-item,
+.product-edit .product-edit__new-image-previews > div {
+  color: $silver !important;
+  background: #090909 !important;
+  border-color: $silver-border !important;
+}
+
+.product-edit .product-edit__sortable-image img.product-gallery__image,
+.product-edit .product-edit__new-image-previews img {
+  background: #080808 !important;
+}
+
+/* Small chips and secondary controls use the same muted surface as Form. */
+.product-edit .product-edit__choice-list label,
+.product-edit .admin-product-card__tag-list > span,
+.product-edit .admin-product-card__variant-list > button,
+.product-edit .product-edit__image-position,
+.product-edit .product-edit__image-remove,
+.product-edit
+  button:not(.admin-product-card__edit):not(.admin-product-card__delete),
+.admin-product-card__tag-list > span,
+.admin-product-card__variant-list > span {
+  color: $silver-bright !important;
+  background: #151515 !important;
+  border-color: $silver-border !important;
+}
+
+.product-edit input:not([type="checkbox"]):not([type="file"]):focus,
+.product-edit textarea:focus,
+.product-edit select:focus,
+.product-edit .product-edit__number-control:focus-within {
+  background-color: #080808 !important;
+  border-color: $silver-bright !important;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.09) !important;
+}
+
+/* STOCK HEADING STATUS + BACKORDERS HELP — scoped additions, existing styles preserved. */
+.product-edit {
+  .product-edit__stock-heading-row {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    width: 100%;
+    min-width: 0;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .product-edit__stock-heading-row .admin-product-card__stock-heading {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .product-edit__stock-heading-row .admin-product-card__status {
+    flex: 0 0 auto;
+    min-height: 34px;
+    padding: 7px 13px;
+    font-size: 0.76rem;
+  }
+
+  .product-edit__backorders-control {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 11px;
+    min-width: 0;
+    padding: 10px 12px;
+    border-left: 2px solid rgba(220, 220, 230, 0.28);
+  }
+
+  .product-edit__backorders-control .product-edit__toggle {
+    padding: 0;
+  }
+
+  .product-edit__backorders-tooltip {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 auto;
+  }
+
+  .product-edit__backorders-tooltip > summary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    color: #dfe0e6;
+    background: #101010;
+    border: 1px solid rgba(220, 220, 230, 0.42);
+    border-radius: 50%;
+    cursor: pointer;
+    list-style: none;
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1;
+    transition:
+      background 0.2s ease,
+      border-color 0.2s ease;
+  }
+
+  .product-edit__backorders-tooltip > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .product-edit__backorders-tooltip > summary:hover,
+  .product-edit__backorders-tooltip[open] > summary {
+    color: #fff;
+    background: #242424;
+    border-color: rgba(235, 235, 242, 0.78);
+  }
+
+  .product-edit__backorders-tooltip-content {
+    position: absolute;
+    z-index: 20;
+    left: 50%;
+    bottom: calc(100% + 13px);
+    width: min(390px, calc(100vw - 56px));
+    padding: 17px 18px;
+    color: #d0d0d6;
+    background: linear-gradient(145deg, #1a1a1d, #101012);
+    border: 1px solid rgba(220, 220, 230, 0.3);
+    border-radius: 12px;
+    box-shadow: 0 16px 42px rgba(0, 0, 0, 0.58);
+    transform: translateX(-50%);
+  }
+
+  .product-edit__backorders-tooltip-content::after {
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    width: 10px;
+    height: 10px;
+    content: "";
+    background: #101012;
+    border-right: 1px solid rgba(220, 220, 230, 0.3);
+    border-bottom: 1px solid rgba(220, 220, 230, 0.3);
+    transform: translate(-50%, -5px) rotate(45deg);
+  }
+
+  .product-edit__backorders-tooltip-content strong {
+    display: block;
+    margin: 0 0 7px;
+    color: #f3f3f6;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.45;
+  }
+
+  .product-edit__backorders-tooltip-content p {
+    margin: 0;
+    color: #b7b7c0;
+    font-size: 12px;
+    line-height: 1.65;
+  }
+
+  .product-edit__backorders-tooltip-example {
+    display: grid;
+    gap: 4px;
+    margin-top: 10px;
+    color: #c9c9d0;
+    font-size: 11px;
+    line-height: 1.6;
+  }
+
+  .product-edit__backorders-tooltip-example b {
+    display: inline;
+    color: #f1f1f4;
+    font-weight: 800;
+  }
+}
+
+@media (max-width: 600px) {
+  .product-edit .product-edit__stock-heading-row {
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .product-edit .product-edit__stock-heading-row .admin-product-card__status {
+    font-size: 0.72rem;
+  }
+
+  .product-edit .product-edit__backorders-tooltip-content {
+    left: 0;
+    transform: none;
+  }
+
+  .product-edit .product-edit__backorders-tooltip-content::after {
+    left: 15px;
+    transform: translateY(-5px) rotate(45deg);
+  }
+}
+
+/* Targeted Stock & Inventory header alignment only. */
+.product-edit .product-edit__stock-heading-row {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  gap: 16px;
+  width: 100%;
+  min-width: 0;
+  padding-bottom: 14px;
+  margin-bottom: 2px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.48);
+}
+
+.product-edit
+  .product-edit__stock-heading-row
+  .admin-product-card__stock-heading {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.product-edit .product-edit__stock-heading-row .admin-product-card__status {
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+@media (max-width: 600px) {
+  .product-edit .product-edit__stock-heading-row {
+    align-items: center;
+    flex-wrap: nowrap;
+  }
+}
+
+/* FIX: keep the Categories section title on its own full-width row.
+   Limited to the heading; category fields and other sections are untouched. */
+.product-edit
+  .admin-product-card__categories
+  > .admin-product-card__section-heading {
+  grid-column: 1 / -1 !important;
+  width: 100%;
+}
+
+/* EDIT ONLY: compact Publication Status badge to match ProductCard.
+   Keeps the existing publication state and all other Edit styles untouched. */
+.product-edit .admin-product-card__seo .admin-product-card__publication-status {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  align-self: center;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 28px;
+  padding: 5px 10px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 850;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-sizing: border-box;
+}
+
+.product-edit
+  .admin-product-card__seo
+  .admin-product-card__publication-status.published {
+  color: #80e6a8;
+  background: rgba(22, 163, 74, 0.12);
+  border-color: rgba(74, 222, 128, 0.22);
+}
+
+.product-edit
+  .admin-product-card__seo
+  .admin-product-card__publication-status.draft {
+  color: #ffd36b;
+  background: rgba(245, 158, 11, 0.1);
+  border-color: rgba(251, 191, 36, 0.2);
+}
+
+@media (max-width: 600px) {
+  .product-edit
+    .admin-product-card__seo
+    .admin-product-card__publication-status {
+    justify-self: start;
+    width: fit-content;
+    max-width: 100%;
+  }
+}

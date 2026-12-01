@@ -1,5 +1,23 @@
+// =====================================================
+// API URL
+// =====================================================
 
-const API_URL = `${import.meta.env.VITE_API_URL}/auth`;
+const configuredApiUrl = (
+    import.meta.env.VITE_API_URL ||
+    "http://localhost:5050/api"
+).replace(/\/+$/, "");
+
+const currentHost =
+    typeof window !== "undefined"
+        ? window.location.hostname
+        : "localhost";
+
+const API_BASE_URL = configuredApiUrl.replace(
+    /^(https?:\/\/)(localhost|127\.0\.0\.1)(?=[:/]|$)/i,
+    `$1${currentHost}`
+);
+
+const API_URL = `${API_BASE_URL}/auth`;
 
 // =====================================================
 // RESPONSE HELPER
@@ -219,7 +237,6 @@ export const setupTwoFactorEnrollment = async (
 
     return parseResponse(res);
 };
-
 
 // =====================================================
 // TWO-FACTOR ADMIN ENROLLMENT ENABLE
