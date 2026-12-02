@@ -1,4 +1,20 @@
 import { useEffect, useRef, useState } from "react";
+import {
+    DndContext,
+    PointerSensor,
+    KeyboardSensor,
+    closestCenter,
+    useSensor,
+    useSensors,
+} from "@dnd-kit/core";
+import {
+    SortableContext,
+    useSortable,
+    arrayMove,
+    rectSortingStrategy,
+    sortableKeyboardCoordinates,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 import { toast } from "react-toastify";
 import "./ProductForm.scss";
 
@@ -39,6 +55,59 @@ function Section({ title, description, children }) {
         </section>
     );
 }
+
+
+function SortableProductFormImage({ item, index, onRemove }) {
+    const {
+        attributes,
+        listeners,
+        setNodeRef,
+        transform,
+        transition,
+        isDragging,
+    } = useSortable({ id: item.id });
+
+    const style = {
+        transform: CSS.Transform.toString(transform),
+        transition,
+        opacity: isDragging ? 0.55 : 1,
+        zIndex: isDragging ? 2 : 1,
+    };
+
+    const isMainImage = index === 0;
+
+    return (
+        <div
+            ref={setNodeRef}
+            style={style}
+            className={[
+                "product-form__image-card",
+                isMainImage ? "is-main-image" : "",
+                isDragging ? "is-dragging" : "",
+            ].filter(Boolean).join(" ")}
+        >
+            <img
+                src={item.preview}
+                alt={`Product image ${index + 1}`}
+                draggable={false}
+                style={{ cursor: isDragging ? "grabbing" : "grab", touchAction: "none" }}
+                {...attributes}
+                {...listeners}
+            />
+            <p>
+                {isMainImage ? "Main image" : `Image ${index + 1}`}
+            </p>
+            <button
+                type="button"
+                onClick={() => onRemove(index)}
+                aria-label={`Remove image ${index + 1}`}
+            >
+                Remove
+            </button>
+        </div>
+    );
+}
+
 
 function TargetAudienceSelect({ value, onChange }) {
     const [isOpen, setIsOpen] = useState(false);
@@ -475,6 +544,15 @@ function ProductForm({ onSubmit }) {
     const [images, setImages] = useState([]);
     const [imagePreviews, setImagePreviews] = useState([]);
     const [submitting, setSubmitting] = useState(false);
+
+    const imageSortSensors = useSensors(
+        useSensor(PointerSensor, {
+            activationConstraint: { distance: 6 },
+        }),
+        useSensor(KeyboardSensor, {
+            coordinateGetter: sortableKeyboardCoordinates,
+        }),
+    );
     const fileInputRef = useRef(null);
     const submittingRef = useRef(false);
     const objectUrlsRef = useRef(new Set());
@@ -563,6 +641,18 @@ function ProductForm({ onSubmit }) {
         if (item) revokePreview(item.preview);
         setImagePreviews((previous) => previous.filter((_, i) => i !== index));
         setImages((previous) => previous.filter((_, i) => i !== index));
+    };
+
+    const handleImageDragEnd = ({ active, over }) => {
+        if (!over || active.id === over.id) return;
+
+        const fromIndex = imagePreviews.findIndex((item) => item.id === active.id);
+        const toIndex = imagePreviews.findIndex((item) => item.id === over.id);
+        if (fromIndex < 0 || toIndex < 0) return;
+
+        // Keep the preview order and the actual files sent on save in sync.
+        setImagePreviews((previous) => arrayMove(previous, fromIndex, toIndex));
+        setImages((previous) => arrayMove(previous, fromIndex, toIndex));
     };
 
     const addCustomSize = () => {
@@ -846,14 +936,32 @@ function ProductForm({ onSubmit }) {
                         <p>{images.length} of {MAX_IMAGES} images selected · Max 10 MB per image</p>
                     </div>
                     {imagePreviews.length > 0 && (
-                        <div className="product-form__image-grid">
-                            {imagePreviews.map((item, index) => (
-                                <div className="product-form__image-card" key={item.id}>
-                                    <img src={item.preview} alt={`Product image ${index + 1}`} />
-                                    <p>{index === 0 ? "Main image" : `Image ${index + 1}`}</p>
-                                    <button type="button" onClick={() => handleRemoveImage(index)}>Remove</button>
-                                </div>
-                            ))}
+                        <div className="product-form__image-sort">
+                            <span className="product-form__group-label">Your product images</span>
+                            <p>
+                                Drag images to change their order. Image 1 will be the main image in the store.
+                            </p>
+                            <DndContext
+                                sensors={imageSortSensors}
+                                collisionDetection={closestCenter}
+                                onDragEnd={handleImageDragEnd}
+                            >
+                                <SortableContext
+                                    items={imagePreviews.map((item) => item.id)}
+                                    strategy={rectSortingStrategy}
+                                >
+                                    <div className="product-form__image-grid">
+                                        {imagePreviews.map((item, index) => (
+                                            <SortableProductFormImage
+                                                key={item.id}
+                                                item={item}
+                                                index={index}
+                                                onRemove={handleRemoveImage}
+                                            />
+                                        ))}
+                                    </div>
+                                </SortableContext>
+                            </DndContext>
                         </div>
                     )}
                 </Section>

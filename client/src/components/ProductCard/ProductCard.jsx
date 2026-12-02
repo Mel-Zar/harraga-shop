@@ -1,8 +1,7 @@
-
 import "./ProductCard.scss";
 
 
-function ProductCard({ product, onEdit, onDelete }) {
+function ProductCard({ product, onEdit, onDelete, isDeleting = false }) {
     const getStockStatus = () => {
         const stock = Number(product.stock ?? 0);
         const threshold = Number(product.lowStockThreshold ?? 5);
@@ -168,6 +167,7 @@ function ProductCard({ product, onEdit, onDelete }) {
 
             <div className="admin-product-card__basic-info">
                 <h4 className="admin-product-card__section-heading">Product Information</h4>
+                <p className="admin-product-card__section-description">Key details used to identify this product.</p>
 
                 <div>
                     <span className="admin-product-card__label">
@@ -216,6 +216,7 @@ function ProductCard({ product, onEdit, onDelete }) {
 
             <div className="admin-product-card__pricing">
                 <h4 className="admin-product-card__section-heading">Pricing</h4>
+                <p className="admin-product-card__section-description">Selling price, original price and purchase cost.</p>
 
                 <div className="admin-product-card__price">
                     <span className="admin-product-card__label">
@@ -248,6 +249,7 @@ function ProductCard({ product, onEdit, onDelete }) {
 
             <div className="admin-product-card__categories">
                 <h4 className="admin-product-card__section-heading">Categories</h4>
+                <p className="admin-product-card__section-description">The product’s place in your store’s category structure.</p>
 
                 <div className="admin-product-card__category-info">
                     <span className="admin-product-card__label">
@@ -308,9 +310,8 @@ function ProductCard({ product, onEdit, onDelete }) {
             {/* TAGS */}
 
             <div className="admin-product-card__tags">
-                <span className="admin-product-card__label">
-                    Product Tags
-                </span>
+                <h4 className="admin-product-card__section-heading">Product Tags</h4>
+                <p className="admin-product-card__section-description">Keywords associated with this product.</p>
 
                 <div className="admin-product-card__tag-list">
                     {tags.length > 0 ? (
@@ -329,6 +330,7 @@ function ProductCard({ product, onEdit, onDelete }) {
 
             <div className="admin-product-card__variants">
                 <h4 className="admin-product-card__section-heading">Product Variants</h4>
+                <p className="admin-product-card__section-description">Available sizes, colours, material and fit.</p>
 
                 <div>
                     <span className="admin-product-card__label">
@@ -389,7 +391,7 @@ function ProductCard({ product, onEdit, onDelete }) {
 
             <div className="admin-product-card__stock">
                 <div className="admin-product-card__stock-heading-row">
-                    <h4 className="admin-product-card__stock-heading">Stock &amp; Inventory</h4>
+                    <h4 className="admin-product-card__section-heading admin-product-card__stock-heading">Stock &amp; Inventory</h4>
                     <span
                         className={`admin-product-card__status ${stockStatus.className}`}
                     >
@@ -397,6 +399,7 @@ function ProductCard({ product, onEdit, onDelete }) {
                         {stockStatus.text}
                     </span>
                 </div>
+                <p className="admin-product-card__section-description product-card__stock-description">Current quantity, low-stock threshold and backorder setting.</p>
 
                 <div>
                     <span className="admin-product-card__label">
@@ -428,9 +431,10 @@ function ProductCard({ product, onEdit, onDelete }) {
 
             <div className="admin-product-card__gallery">
 
-                <span className="admin-product-card__label">
+                <h4 className="admin-product-card__section-heading">
                     Product Images ({images.length})
-                </span>
+                </h4>
+                <p className="admin-product-card__section-description">Product photos, with the first image used as the main image.</p>
 
                 {images.length > 0 ? (
                     <div className="admin-product-card__gallery-grid">
@@ -476,7 +480,8 @@ function ProductCard({ product, onEdit, onDelete }) {
 
             <div className="admin-product-card__shipping">
 
-                <h4>Shipping Details</h4>
+                <h4 className="admin-product-card__section-heading">Shipping Details</h4>
+                <p className="admin-product-card__section-description">Package weight, dimensions and shipping class.</p>
 
                 <div>
                     <span className="admin-product-card__label">
@@ -539,7 +544,8 @@ function ProductCard({ product, onEdit, onDelete }) {
 
             <div className="admin-product-card__seo">
 
-                <h4>Search Engine & Visibility</h4>
+                <h4 className="admin-product-card__section-heading">Search Engine & Visibility</h4>
+                <p className="admin-product-card__section-description">Search metadata, featured status and publication visibility.</p>
 
                 <div>
                     <span className="admin-product-card__label">
@@ -610,8 +616,11 @@ function ProductCard({ product, onEdit, onDelete }) {
 
                 <button
                     type="button"
-                    className="admin-product-card__delete"
+                    className={`admin-product-card__delete${isDeleting ? " is-loading" : ""}`}
                     onClick={onDelete}
+                    disabled={isDeleting}
+                    aria-busy={isDeleting}
+                    style={isDeleting ? { opacity: 0.6, cursor: "not-allowed" } : undefined}
                 >
                     <span className="admin-product-card__action-icon" aria-hidden="true">
                         <svg viewBox="0 0 24 24" fill="none">
@@ -619,8 +628,12 @@ function ProductCard({ product, onEdit, onDelete }) {
                         </svg>
                     </span>
                     <span className="admin-product-card__action-copy">
-                        <strong>Delete Product</strong>
-                        <small>Remove this product</small>
+                        <strong>{isDeleting ? "Deleting…" : "Delete Product"}</strong>
+                        <small>
+                            {isDeleting
+                                ? "Please wait while this product is being deleted"
+                                : "Remove this product"}
+                        </small>
                     </span>
                     <span className="admin-product-card__action-arrow" aria-hidden="true">→</span>
                 </button>

@@ -1039,6 +1039,7 @@ function ProductEdit({ product, onSave, onCancel }) {
             {/* BASIC INFORMATION */}
             <div className="admin-product-card__basic-info">
                 <h4 className="admin-product-card__section-heading">Product Information</h4>
+                <p className="admin-product-card__section-description">Key details used to identify this product.</p>
                 <Field label="Brand">
                     <input
                         value={brand}
@@ -1092,6 +1093,7 @@ function ProductEdit({ product, onSave, onCancel }) {
             {/* PRICING */}
             <div className="admin-product-card__pricing">
                 <h4 className="admin-product-card__section-heading">Pricing</h4>
+                <p className="admin-product-card__section-description">Selling price, original price and purchase cost.</p>
                 <Field label="Selling Price" required>
                     <NumberField
                         min="0"
@@ -1125,6 +1127,7 @@ function ProductEdit({ product, onSave, onCancel }) {
             {/* CATEGORIES */}
             <div className="admin-product-card__categories">
                 <h4 className="admin-product-card__section-heading">Categories</h4>
+                <p className="admin-product-card__section-description">The product’s place in your store’s category structure.</p>
                 <div className="admin-product-card__category-info">
                     <span className="admin-product-card__label">Main Category</span>
                     <input
@@ -1199,12 +1202,9 @@ function ProductEdit({ product, onSave, onCancel }) {
 
             {/* TAGS */}
             <div className="admin-product-card__tags">
-                <label
-                    className="admin-product-card__label"
-                    htmlFor="product-edit-tags"
-                >
-                    Product Tags
-                </label>
+                <h4 className="admin-product-card__section-heading">Product Tags</h4>
+                <p className="admin-product-card__section-description">Keywords associated with this product.</p>
+
                 <input
                     id="product-edit-tags"
                     value={tags}
@@ -1226,6 +1226,7 @@ function ProductEdit({ product, onSave, onCancel }) {
             {/* SIZE AND COLOUR VARIANTS */}
             <div className="admin-product-card__variants">
                 <h4 className="admin-product-card__section-heading">Product Variants</h4>
+                <p className="admin-product-card__section-description">Available sizes, colours, material and fit.</p>
                 <div>
                     <span className="admin-product-card__label">Available Sizes</span>
                     <div className="product-edit__choice-list">
@@ -1357,13 +1358,14 @@ function ProductEdit({ product, onSave, onCancel }) {
 
             {/* STOCK INFORMATION */}
             <div className="admin-product-card__stock">
-                <div className="product-edit__stock-heading-row">
-                    <h4 className="admin-product-card__stock-heading">Stock &amp; Inventory</h4>
+                <div className="admin-product-card__stock-heading-row product-edit__stock-heading-row">
+                    <h4 className="admin-product-card__section-heading admin-product-card__stock-heading">Stock &amp; Inventory</h4>
                     <span className={`admin-product-card__status ${stockStatus.className}`}>
                         <span aria-hidden="true">{stockStatus.icon}</span>
                         {stockStatus.text}
                     </span>
                 </div>
+                <p className="admin-product-card__section-description product-edit__stock-description">Current quantity, low-stock threshold and backorder setting.</p>
                 <Field label="Available Stock" required>
                     <NumberField
                         min="0"
@@ -1415,9 +1417,10 @@ function ProductEdit({ product, onSave, onCancel }) {
 
             {/* PRODUCT GALLERY */}
             <div className="admin-product-card__gallery">
-                <span className="admin-product-card__label">
+                <h4 className="admin-product-card__section-heading">
                     Product Images ({existingImages.length + images.length}/{MAX_IMAGES})
-                </span>
+                </h4>
+                <p className="admin-product-card__section-description">Product photos, with the first image used as the main image.</p>
                 <div className="product-edit__image-upload">
                     <input
                         ref={fileInputRef}
@@ -1474,7 +1477,8 @@ function ProductEdit({ product, onSave, onCancel }) {
 
             {/* SHIPPING DETAILS */}
             <div className="admin-product-card__shipping">
-                <h4>Shipping Details</h4>
+                <h4 className="admin-product-card__section-heading">Shipping Details</h4>
+                <p className="admin-product-card__section-description">Package weight, dimensions and shipping class.</p>
                 <Field label="Weight (g)">
                     <NumberField
                         min="0"
@@ -1504,7 +1508,8 @@ function ProductEdit({ product, onSave, onCancel }) {
 
             {/* SEO AND VISIBILITY */}
             <div className="admin-product-card__seo">
-                <h4>Search Engine & Visibility</h4>
+                <h4 className="admin-product-card__section-heading">Search Engine & Visibility</h4>
+                <p className="admin-product-card__section-description">Search metadata, featured status and publication visibility.</p>
                 <Field
                     label="URL Slug"
                     help="Generated from the product name if left blank."
@@ -1537,14 +1542,42 @@ function ProductEdit({ product, onSave, onCancel }) {
                         placeholder="Short search-result description"
                     />
                 </Field>
-                <label className="product-edit__toggle">
-                    <input
-                        type="checkbox"
-                        checked={featured}
-                        onChange={(e) => setFeatured(e.target.checked)}
-                    />
-                    Featured Product
-                </label>
+                <div className="product-edit__featured-control">
+                    <label className="product-edit__toggle">
+                        <input
+                            type="checkbox"
+                            checked={featured}
+                            onChange={(e) => setFeatured(e.target.checked)}
+                        />
+                        Featured Product
+                    </label>
+                    <details className="product-edit__featured-tooltip">
+                        <summary
+                            aria-label="What is a featured product?"
+                            title="What is a featured product?"
+                        >
+                            <span aria-hidden="true">?</span>
+                        </summary>
+                        <div
+                            className="product-edit__featured-tooltip-content"
+                            role="tooltip"
+                        >
+                            <strong>What is a featured product?</strong>
+                            <p className="product-edit__featured-tooltip-intro">
+                                Featured products are highlighted in your store to draw customers’ attention.
+                                Depending on your store layout, they may appear in featured or promotional sections.
+                            </p>
+                            <div className="product-edit__featured-tooltip-state product-edit__featured-tooltip-state--enabled">
+                                <span className="product-edit__featured-tooltip-state-label">Enabled</span>
+                                <p>This product is marked as featured and can be included in featured product placements.</p>
+                            </div>
+                            <div className="product-edit__featured-tooltip-state product-edit__featured-tooltip-state--disabled">
+                                <span className="product-edit__featured-tooltip-state-label">Disabled</span>
+                                <p>This product is displayed normally and is not marked for featured placements.</p>
+                            </div>
+                        </div>
+                    </details>
+                </div>
                 <Field label="Publication Status" required>
                     <ProductEditSelect
                         value={status}

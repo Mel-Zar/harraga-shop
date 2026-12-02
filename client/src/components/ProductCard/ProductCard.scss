@@ -3327,7 +3327,9 @@ form.product-edit.admin-product-card {
   font-weight: 700;
   letter-spacing: 0.025em;
   line-height: 1.4;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  /* The helper description below owns the section divider.
+     Remove this extra underline from the label/title itself. */
+  border-bottom: 0;
 }
 
 .admin-product-card__basic-info > div,
@@ -3723,4 +3725,220 @@ form.product-edit.admin-product-card {
   .admin-product-card__gallery-preview {
     height: 230px;
   }
+}
+
+/* =========================================================
+   PRODUCT CARD — SECTION HELPER DESCRIPTIONS
+   Additive styles only; preserve all existing card styling.
+========================================================= */
+.admin-product-card .admin-product-card__section-description {
+  margin: 7px 0 18px;
+  max-width: 760px;
+  color: rgba(220, 220, 230, 0.58);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.65;
+  letter-spacing: 0.01em;
+}
+
+.admin-product-card .product-card__stock-description {
+  margin-top: 12px;
+  margin-bottom: 18px;
+}
+
+.admin-product-card
+  .admin-product-card__tags
+  > .admin-product-card__section-description,
+.admin-product-card
+  .admin-product-card__gallery
+  > .admin-product-card__section-description {
+  margin-top: 6px;
+  margin-bottom: 14px;
+}
+
+/* =========================================================
+   PRODUCT CARD — PRODUCT FORM SECTION HEADING + DIVIDER STYLE
+   Additive override: preserve all existing card styles.
+========================================================= */
+.admin-product-card .admin-product-card__section-heading,
+.admin-product-card .admin-product-card__stock-heading,
+.admin-product-card .admin-product-card__shipping h4,
+.admin-product-card .admin-product-card__seo h4 {
+  color: #f2f2f5;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: clamp(1.05rem, 1.6vw, 1.2rem);
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+}
+
+/* Place the divider beneath the helper text, like Product Form. */
+.admin-product-card .admin-product-card__section-heading {
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.admin-product-card .admin-product-card__section-description {
+  width: 100%;
+  max-width: none;
+  margin: 8px 0 20px;
+  padding: 0 0 14px;
+  color: rgba(220, 220, 230, 0.62);
+  font-size: 13px;
+  line-height: 1.7;
+  border-bottom: 1px solid rgba(220, 220, 230, 0.2);
+}
+
+/* Keep the stock header/status divider aligned and understated. */
+.admin-product-card__stock > .admin-product-card__stock-heading-row {
+  border-bottom-color: rgba(220, 220, 230, 0.2);
+}
+
+/* =========================================================
+   PRODUCT CARD — MATCH PRODUCT FORM SECTION HEADERS
+   Additive final override. Keeps all existing card styles,
+   layout, content and functionality intact.
+========================================================= */
+
+/* Product Form uses a clean title, helper copy, then a thin divider. */
+.admin-product-card .admin-product-card__section-heading,
+.admin-product-card .admin-product-card__stock-heading,
+.admin-product-card .admin-product-card__shipping h4,
+.admin-product-card .admin-product-card__seo h4 {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-width: 0;
+  margin: 0 0 6px !important;
+  padding: 0 !important;
+  color: #f2f2f5;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.6;
+  letter-spacing: 0.025em;
+  border: 0 !important;
+}
+
+/* Helper copy spans the section; the subtle divider follows the copy,
+   rather than appearing as a short underline in one grid column. */
+.admin-product-card .admin-product-card__section-description {
+  grid-column: 1 / -1;
+  width: 100%;
+  max-width: none;
+  margin: 0 0 4px !important;
+  padding: 0 0 12px !important;
+  color: rgba(220, 220, 230, 0.58);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.65;
+  letter-spacing: 0.01em;
+  border: 0 !important;
+  border-bottom: 1px solid rgba(220, 220, 230, 0.1) !important;
+}
+
+/* Retain a consistent thin divider for the stock header/status row. */
+.admin-product-card__stock > .admin-product-card__stock-heading-row {
+  border-bottom-width: 1px !important;
+  border-bottom-color: rgba(220, 220, 230, 0.1) !important;
+}
+
+/* FINAL TARGETED FIX:
+   Remove only the extra divider directly beneath Stock & Inventory.
+   Keep the divider beneath its supporting description and all other styles. */
+.admin-product-card
+  .admin-product-card__stock
+  > .admin-product-card__stock-heading-row {
+  border-bottom: 0 !important;
+}
+
+/* =========================================================
+   PRODUCT TAGS — SAME HEADING STYLE AS PRODUCT VARIANTS
+   Only the Product Tags heading is targeted.
+   All original styling and functionality remain intact.
+========================================================= */
+.admin-product-card
+  .admin-product-card__tags
+  > h4.admin-product-card__section-heading {
+  display: block;
+  grid-column: 1 / -1;
+  width: 100%;
+  min-width: 0;
+  margin: 0 0 6px !important;
+  padding: 0 !important;
+  color: #f2f2f5;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.6;
+  letter-spacing: 0.025em;
+  text-transform: none;
+  border: 0 !important;
+  box-sizing: border-box;
+}
+
+/* Product Tags description uses the same full-width divider treatment. */
+.admin-product-card
+  .admin-product-card__tags
+  > .admin-product-card__section-description {
+  grid-column: 1 / -1;
+  width: 100%;
+  max-width: none;
+  margin: 0 0 4px !important;
+  padding: 0 0 12px !important;
+  color: rgba(220, 220, 230, 0.58);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.65;
+  letter-spacing: 0.01em;
+  border: 0 !important;
+  border-bottom: 1px solid rgba(220, 220, 230, 0.1) !important;
+}
+
+/* =========================================================
+   HARRAGA — SHARED SECTION HEADING TYPOGRAPHY
+   ProductCard + ProductEdit use the same heading scale.
+   Appended overrides only: original styling/content retained.
+========================================================= */
+
+.admin-product-card .admin-product-card__section-heading,
+.admin-product-card .admin-product-card__section-title,
+.admin-product-card .admin-product-card__stock-heading,
+.admin-product-card .admin-product-card__shipping h4,
+.admin-product-card .admin-product-card__seo h4,
+.admin-product-card .admin-product-card__tags > .admin-product-card__label,
+.admin-product-card .admin-product-card__gallery > .admin-product-card__label {
+  color: #f2f2f5 !important;
+  font-family: $font-heading !important;
+  font-size: 1rem !important;
+  font-weight: 700 !important;
+  line-height: 1.4 !important;
+  letter-spacing: -0.015em !important;
+  text-transform: none !important;
+  overflow-wrap: anywhere;
+}
+
+/* One consistent style for small field labels across the admin UI. */
+.admin-product-card .admin-product-card__label,
+.admin-product-card .admin-product-card__field-label,
+.product-edit label:not(.admin-product-card__label) > span:first-child {
+  color: $silver !important;
+  font-family: $font-body !important;
+  font-size: 0.72rem !important;
+  font-weight: 700 !important;
+  line-height: 1.4 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  overflow-wrap: anywhere;
+}
+
+/* Section labels are headings, not small field labels. */
+.admin-product-card .admin-product-card__tags > .admin-product-card__label,
+.admin-product-card .admin-product-card__gallery > .admin-product-card__label {
+  margin: 0 0 12px !important;
+  padding-bottom: 0 !important;
+  border-bottom: 0 !important;
 }
