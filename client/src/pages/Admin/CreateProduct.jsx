@@ -65,6 +65,8 @@ function CreateProduct() {
 
     const [loading, setLoading] = useState(true);
 
+    const [loadError, setLoadError] = useState("");
+
     // =========================
 
     // SEARCH
@@ -142,8 +144,10 @@ function CreateProduct() {
     const fetchProducts = async () => {
         try {
             setLoading(true);
+            setLoadError("");
 
             const data = await getProducts();
+
 
             setProducts(Array.isArray(data) ? data : []);
         } catch (error) {
@@ -153,13 +157,14 @@ function CreateProduct() {
                 error,
             );
 
-            setProducts([]);
-
-            toast.error(
+            const message =
                 error.response?.data?.message ||
                 error.message ||
-                "Failed to load products.",
-            );
+                "Failed to load products.";
+
+            setLoadError(message);
+
+            toast.error(message);
         } finally {
             setLoading(false);
         }
@@ -612,13 +617,31 @@ function CreateProduct() {
                         marginTop: "20px",
                     }}
                 >
-                    <h3>No products found.</h3>
+                    {loadError ? (
+                        <>
+                            <h3>Could not load products.</h3>
 
-                    <p>
-                        {products.length === 0
-                            ? "You have not created any products yet."
-                            : "Try another search."}
-                    </p>
+                            <p>{loadError}</p>
+
+                            <button
+                                type="button"
+                                onClick={fetchProducts}
+                                disabled={loading}
+                            >
+                                {loading ? "Loading..." : "Try again"}
+                            </button>
+                        </>
+                    ) : (
+                        <>
+                            <h3>No products found.</h3>
+
+                            <p>
+                                {products.length === 0
+                                    ? "You have not created any products yet."
+                                    : "Try another search."}
+                            </p>
+                        </>
+                    )}
                 </div>
             ) : (
                 /* =========================
