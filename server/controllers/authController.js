@@ -103,6 +103,7 @@ export const register = async (req, res) => {
             country,
             website,
             captchaToken,
+            newsletterSubscribed,
         } = req.body;
 
         // =================================================
@@ -339,6 +340,13 @@ export const register = async (req, res) => {
         // CREATE USER
         // =================================================
 
+
+        const hasNewsletterConsent = newsletterSubscribed === true;
+
+        const newsletterConsentDate = hasNewsletterConsent
+            ? new Date()
+            : undefined;
+
         const user = await User.create({
             username,
             firstName,
@@ -351,6 +359,28 @@ export const register = async (req, res) => {
             country,
             isVerified: false,
 
+            // Newsletter consent is optional and only enabled by explicit opt-in.
+            newsletterSubscribed: hasNewsletterConsent,
+
+            // Save the date and time when the user gave consent.
+            newsletterSubscribedAt: newsletterConsentDate,
+
+            // Save where the consent was given.
+            newsletterConsentSource: hasNewsletterConsent
+                ? "register"
+                : undefined,
+
+            // Save the consent event in the history.
+            newsletterConsentHistory: hasNewsletterConsent
+                ? [
+                    {
+                        status: "subscribed",
+                        timestamp: newsletterConsentDate,
+                        source: "register",
+                    },
+                ]
+                : [],
+
             passwordHistory: [
                 {
                     password: hashedPassword,
@@ -358,6 +388,7 @@ export const register = async (req, res) => {
                 },
             ],
         });
+
 
         // =================================================
         // EMAIL VERIFICATION TOKEN

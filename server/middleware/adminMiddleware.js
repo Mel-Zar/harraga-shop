@@ -1,40 +1,9 @@
 // =====================================================
-// 👑 ADMIN ONLY MIDDLEWARE
+// 👑 ADMIN MIDDLEWARE
+// Reuse the authentication middleware.
 // =====================================================
 
-export const admin = (
-    req,
-    res,
-    next
-) => {
-
-    // =============================================
-    // NOT AUTHENTICATED
-    // =============================================
-
-    if (!req.user) {
-        return res.status(401).json({
-            message:
-                "Not authenticated",
-        });
-    }
-
-    // =============================================
-    // NOT ADMIN
-    // =============================================
-
-    if (
-        req.user.isAdmin !== true
-    ) {
-        return res.status(403).json({
-            message:
-                "Admin access required",
-        });
-    }
-
-    // =============================================
-    // ADMIN
-    // =============================================
-
-    next();
-};
+export {
+    protect,
+    admin,
+} from "./authMiddleware.js";

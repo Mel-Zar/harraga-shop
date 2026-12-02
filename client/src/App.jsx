@@ -1,4 +1,3 @@
-
 import { useEffect, lazy, Suspense } from "react";
 
 import {
@@ -56,6 +55,17 @@ const Dashboard = lazy(() => import("./pages/Admin/Dashboard"));
 const Orders = lazy(() => import("./pages/Admin/Orders"));
 const OrderDetail = lazy(() => import("./pages/Admin/OrderDetail"));
 const Users = lazy(() => import("./pages/Admin/Users"));
+
+// NEWSLETTER ADMIN
+const Newsletter = lazy(() => import("./pages/Admin/Newsletter"));
+
+// =====================================================
+// NEWSLETTER UNSUBSCRIBE
+// =====================================================
+
+const NewsletterUnsubscribe = lazy(
+  () => import("./pages/NewsletterUnsubscribe/NewsletterUnsubscribe")
+);
 
 // =====================================================
 // ACCOUNT
@@ -118,7 +128,6 @@ function AppLayout() {
 
   return (
     <div className={`app${isCaptchaPage ? " app--captcha" : ""}`}>
-
       <Navbar />
 
       <main
@@ -130,7 +139,6 @@ function AppLayout() {
       >
         <Suspense fallback={<PageLoader />}>
           <Routes>
-
             {/* HOME */}
             <Route path="/" element={<Home />} />
 
@@ -180,6 +188,12 @@ function AppLayout() {
             <Route
               path="/payment/cancel"
               element={<PaymentCancel />}
+            />
+
+            {/* PUBLIC NEWSLETTER UNSUBSCRIBE */}
+            <Route
+              path="/newsletter/unsubscribe"
+              element={<NewsletterUnsubscribe />}
             />
 
             {/* USER ACCOUNT */}
@@ -301,6 +315,16 @@ function AppLayout() {
               }
             />
 
+            {/* ADMIN NEWSLETTER */}
+            <Route
+              path="/admin/newsletter"
+              element={
+                <AdminRoute>
+                  <Newsletter />
+                </AdminRoute>
+              }
+            />
+
             {/* 404 */}
             <Route
               path="*"
@@ -318,13 +342,11 @@ function AppLayout() {
                 </div>
               }
             />
-
           </Routes>
         </Suspense>
       </main>
 
       <Footer />
-
     </div>
   );
 }

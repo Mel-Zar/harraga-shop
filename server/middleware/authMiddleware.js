@@ -96,7 +96,7 @@ export const protect = async (req, res, next) => {
         }
 
         // CHECK PAYLOAD
-        // Accept the existing "id" claim and the common "_id" claim.
+        // Accept the existing "id" claim and common "_id" claim.
         const userId = decoded?.id || decoded?._id;
 
         if (!userId) {
@@ -120,9 +120,12 @@ export const protect = async (req, res, next) => {
         });
 
         // GET USER
+        // Exclude sensitive fields from req.user.
         const user = await User.findById(
             userId
-        ).select("-password");
+        ).select(
+            "-password -passwordHistory -refreshTokens -twoFactorSecret -twoFactorRecoveryCodes"
+        );
 
         if (!user) {
             console.error(
@@ -142,7 +145,10 @@ export const protect = async (req, res, next) => {
 
         next();
     } catch (error) {
-        console.error("❌ AUTH MIDDLEWARE ERROR:", error);
+        console.error(
+            "❌ AUTH MIDDLEWARE ERROR:",
+            error
+        );
 
         return res.status(500).json({
             message: "Server error in auth middleware",
@@ -198,7 +204,9 @@ export const optionalAuth = async (req, res, next) => {
 
         const user = await User.findById(
             userId
-        ).select("-password");
+        ).select(
+            "-password -passwordHistory -refreshTokens -twoFactorSecret -twoFactorRecoveryCodes"
+        );
 
         req.user = user
             ? {

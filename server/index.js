@@ -299,6 +299,7 @@ import countryRoutes from "./routes/countryRoutes.js";
 import protectedRoutes from "./routes/protectedRoutes.js";
 import productRoutes from "./routes/productRoutes.js";
 import orderRoutes from "./routes/orderRoutes.js";
+import newsletterRoutes from "./routes/newsletterRoutes.js";
 
 // =========================
 // CUSTOMER SERVICE ROUTES
@@ -346,6 +347,14 @@ app.use(
 app.use(
     "/api/orders",
     orderRoutes
+);
+
+// =========================
+// NEWSLETTER ROUTES
+// =========================
+app.use(
+    "/api/newsletter",
+    newsletterRoutes
 );
 
 // =========================
@@ -407,4 +416,4 @@ app.listen(
 console.log(
     "GOOGLE MAPS KEY LOADED:",
     Boolean(process.env.GOOGLE_MAPS_API_KEY)
-);
+); 

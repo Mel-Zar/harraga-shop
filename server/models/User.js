@@ -131,6 +131,7 @@ const userSchema = new mongoose.Schema(
             type: Boolean,
             default: false,
         },
+
         twoFactorEnabled: {
             type: Boolean,
             default: false,
@@ -158,6 +159,114 @@ const userSchema = new mongoose.Schema(
             default: false,
         },
 
+        // =====================================================
+        // NEWSLETTER CONSENT
+        // =====================================================
+
+        // Current subscription status
+        newsletterSubscribed: {
+            type: Boolean,
+            default: false,
+        },
+
+        // Date and time of the latest consent
+        newsletterSubscribedAt: {
+            type: Date,
+            default: undefined,
+        },
+
+        // Where the latest consent was given
+        newsletterConsentSource: {
+            type: String,
+            enum: [
+                "register",
+                "profile",
+                "newsletter_component",
+                "checkout",
+                "other",
+            ],
+            default: undefined,
+        },
+
+        // Date and time of unsubscribe
+        newsletterUnsubscribedAt: {
+            type: Date,
+            default: undefined,
+        },
+
+        // Where the user unsubscribed
+        newsletterUnsubscribedSource: {
+            type: String,
+            enum: [
+                "register",
+                "profile",
+                "newsletter_component",
+                "checkout",
+                "other",
+            ],
+            default: undefined,
+        },
+
+        // Consent and unsubscribe history
+        newsletterConsentHistory: {
+            type: [
+                {
+                    status: {
+                        type: String,
+                        enum: ["subscribed", "unsubscribed"],
+                        required: true,
+                    },
+
+                    timestamp: {
+                        type: Date,
+                        required: true,
+                        default: Date.now,
+                    },
+
+                    source: {
+                        type: String,
+                        enum: [
+                            "register",
+                            "profile",
+                            "newsletter_component",
+                            "checkout",
+                            "other",
+                        ],
+                        required: true,
+                    },
+                },
+            ],
+            default: [],
+        },
+
+        // =====================================================
+        // NEWSLETTER UNSUBSCRIBE TOKENS
+        // Tokens are stored as hashes, not as plain text.
+        // Used to create secure unsubscribe links in newsletters.
+        // =====================================================
+
+        newsletterUnsubscribeTokens: {
+            type: [
+                {
+                    tokenHash: {
+                        type: String,
+                        required: true,
+                    },
+
+                    createdAt: {
+                        type: Date,
+                        default: Date.now,
+                    },
+                },
+            ],
+            default: [],
+            select: false,
+        },
+
+        // =====================================================
+        // EMAIL VERIFICATION
+        // =====================================================
+
         emailVerificationToken: {
             type: String,
             default: undefined,
@@ -168,6 +277,10 @@ const userSchema = new mongoose.Schema(
             default: undefined,
         },
 
+        // =====================================================
+        // PASSWORD RESET
+        // =====================================================
+
         resetPasswordToken: {
             type: String,
             default: undefined,
@@ -177,6 +290,10 @@ const userSchema = new mongoose.Schema(
             type: Date,
             default: undefined,
         },
+
+        // =====================================================
+        // PASSWORD HISTORY
+        // =====================================================
 
         passwordHistory: [
             {
@@ -191,6 +308,10 @@ const userSchema = new mongoose.Schema(
                 },
             },
         ],
+
+        // =====================================================
+        // REFRESH TOKENS
+        // =====================================================
 
         refreshTokens: [
             {
@@ -254,5 +375,9 @@ userSchema.methods.comparePassword = async function (
         this.password
     );
 };
+
+// =====================================================
+// EXPORT USER MODEL
+// =====================================================
 
 export default mongoose.model("User", userSchema);

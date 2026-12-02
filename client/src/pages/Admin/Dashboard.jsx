@@ -246,6 +246,49 @@ function Dashboard() {
                         </p>
                     </div>
                 </Link>
+                <Link
+                    to="/admin/newsletter"
+                    style={{
+                        textDecoration: "none",
+                        color: "inherit",
+                    }}
+                >
+                    <div
+                        style={{
+                            border: "1px solid #ddd",
+                            borderRadius: "14px",
+                            padding: "25px",
+                            minHeight: "150px",
+                            background: "#fff",
+                        }}
+                    >
+                        <div
+                            style={{
+                                fontSize: "32px",
+                                marginBottom: "15px",
+                            }}
+                        >
+                            ✉️
+                        </div>
+
+                        <h2
+                            style={{
+                                margin: "0 0 8px",
+                            }}
+                        >
+                            Newsletter
+                        </h2>
+
+                        <p
+                            style={{
+                                margin: 0,
+                                color: "#666",
+                            }}
+                        >
+                            Manage subscribers and send newsletters.
+                        </p>
+                    </div>
+                </Link>
             </div>
 
             {/* =========================
@@ -318,6 +361,19 @@ function Dashboard() {
                         }}
                     >
                         Create Product
+                    </Link>
+
+                    <Link
+                        to="/admin/newsletter"
+                        style={{
+                            padding: "10px 16px",
+                            borderRadius: "8px",
+                            background: "#111",
+                            color: "#fff",
+                            textDecoration: "none",
+                        }}
+                    >
+                        Newsletter
                     </Link>
                 </div>
             </div>

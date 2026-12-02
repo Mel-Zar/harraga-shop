@@ -1,3 +1,4 @@
+
 import { useState, useEffect, useCallback } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import HCaptcha from "@hcaptcha/react-hcaptcha";
@@ -122,6 +123,12 @@ export default function RegisterCaptcha() {
         try {
             await registerUser({
                 ...registrationData,
+
+                // Newsletter opt-in:
+                // Only an explicit true value means the customer opted in.
+                newsletterSubscribed:
+                    registrationData.newsletterSubscribed === true,
+
                 captchaToken,
             });
 

@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
+import Newsletter from "../../components/Newsletter/Newsletter.jsx";
 
 function Profile() {
     const user = useMemo(() => {
@@ -13,6 +14,24 @@ function Profile() {
             return null;
         }
     }, []);
+
+    const [newsletterSubscribed, setNewsletterSubscribed] = useState(
+        user?.newsletterSubscribed === true
+    );
+
+    const handleNewsletterSubscriptionChange = (newStatus) => {
+        setNewsletterSubscribed(newStatus);
+
+        const updatedUser = {
+            ...user,
+            newsletterSubscribed: newStatus,
+        };
+
+        localStorage.setItem(
+            "user",
+            JSON.stringify(updatedUser)
+        );
+    };
 
     if (!user) {
         return (
@@ -139,6 +158,16 @@ function Profile() {
                             : "❌ Not verified"}
                     </p>
 
+                    {/* NEWSLETTER SETTINGS */}
+                    <Newsletter
+                        mode="profile"
+                        subscribed={newsletterSubscribed}
+                        onSubscriptionChange={
+                            handleNewsletterSubscriptionChange
+                        }
+                    />
+
+                    {/* PROFILE BUTTONS */}
                     <div
                         style={{
                             marginTop: "30px",
@@ -148,19 +177,19 @@ function Profile() {
                         }}
                     >
                         <Link to="/profile/edit">
-                            <button>
+                            <button type="button">
                                 Edit Profile
                             </button>
                         </Link>
 
                         <Link to="/profile/orders">
-                            <button>
+                            <button type="button">
                                 My Orders
                             </button>
                         </Link>
 
                         <Link to="/profile/password">
-                            <button>
+                            <button type="button">
                                 Change Password
                             </button>
                         </Link>

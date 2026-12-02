@@ -23,7 +23,8 @@ export default function Register() {
         city: "",
         country: "",
         website: "",
-        addressVerified: false
+        addressVerified: false,
+        newsletterSubscribed: false
     });
 
     const [countries, setCountries] = useState([]);
@@ -338,7 +339,8 @@ export default function Register() {
             address: form.address.trim(),
             postalCode: form.postalCode.trim(),
             city: capitalizeFirstLetter(form.city),
-            country: form.country
+            country: form.country,
+            newsletterSubscribed: form.newsletterSubscribed === true
         };
 
         // Check username and email BEFORE navigating to CAPTCHA.
@@ -585,6 +587,24 @@ export default function Register() {
                 required
             />
             {renderFieldError("city")}
+
+            <label className="register-newsletter-option">
+                <input
+                    type="checkbox"
+                    name="newsletterSubscribed"
+                    checked={form.newsletterSubscribed}
+                    onChange={(e) =>
+                        setForm((prev) => ({
+                            ...prev,
+                            newsletterSubscribed: e.target.checked
+                        }))
+                    }
+                />
+                <span>
+                    I would like to receive news, offers, and updates by email.
+                    I can unsubscribe at any time.
+                </span>
+            </label>
 
             <button type="submit" disabled={loading}>
                 {loading ? "Checking..." : "Register"}
