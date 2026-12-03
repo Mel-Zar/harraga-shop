@@ -28,6 +28,10 @@ function CreateProduct() {
     // ProductCard is replaced by ProductEdit (and when it switches back).
     const productCardRefs = useRef(new Map());
     const pendingCardPosition = useRef(null);
+    // Preserve the exact page position while the product card is replaced
+    // by the longer edit form. This prevents browser scroll anchoring from
+    // moving the viewport down to the Product Images section.
+    const pendingEditScrollPosition = useRef(null);
 
     const rememberProductCardPosition = (productId) => {
         const cardElement = productCardRefs.current.get(productId);
@@ -43,24 +47,98 @@ function CreateProduct() {
         const pending = pendingCardPosition.current;
         if (!pending || typeof window === "undefined") return;
 
+        // When opening the edit form, move the viewport to the top of the
+        // selected product card. Keeping the old scrollY would leave the
+        // viewport around the lower Product Images section after replacement.
+        if (editingId !== null) {
+            const targetTop = Math.max(
+                0,
+                window.scrollY + pending.top - 20,
+            );
+
+            // Temporarily override the global smooth-scroll rule so this
+            // correction happens immediately rather than animating.
+            const previousScrollBehavior = document.documentElement.style.scrollBehavior;
+            document.documentElement.style.scrollBehavior = "auto";
+
+            window.scrollTo({
+                top: targetTop,
+                left: window.scrollX,
+                behavior: "auto",
+            });
+
+            document.documentElement.style.scrollBehavior = previousScrollBehavior;
+
+            // Recheck after layout/paint in case the browser adjusts the page.
+            const frameId = window.requestAnimationFrame(() => {
+                const currentCard = productCardRefs.current.get(pending.productId);
+
+                if (currentCard) {
+                    const currentTop = currentCard.getBoundingClientRect().top;
+                    const correction = currentTop - 20;
+
+                    if (Math.abs(correction) > 2) {
+                        const previousBehavior = document.documentElement.style.scrollBehavior;
+                        document.documentElement.style.scrollBehavior = "auto";
+
+                        window.scrollTo({
+                            top: Math.max(0, window.scrollY + correction),
+                            left: window.scrollX,
+                            behavior: "auto",
+                        });
+
+                        document.documentElement.style.scrollBehavior = previousBehavior;
+                    }
+                }
+
+                pendingCardPosition.current = null;
+                pendingEditScrollPosition.current = null;
+            });
+
+            return () => window.cancelAnimationFrame(frameId);
+        }
+
         const cardElement = productCardRefs.current.get(pending.productId);
         if (!cardElement) {
             pendingCardPosition.current = null;
             return;
         }
 
-        const newTop = cardElement.getBoundingClientRect().top;
-        const difference = newTop - pending.top;
+        // When Cancel or Save closes the edit form, keep the same product
+        // card at the top of the viewport instead of restoring the old
+        // scrollY (which can land lower down after the shorter card returns).
+        const restoreProductCardTop = () => {
+            const currentCard = productCardRefs.current.get(pending.productId);
+            if (!currentCard) return;
 
-        if (Math.abs(difference) > 1) {
-            window.scrollTo({
-                top: Math.max(0, window.scrollY + difference),
-                left: 0,
-                behavior: "auto",
-            });
-        }
+            const currentTop = currentCard.getBoundingClientRect().top;
+            const difference = currentTop - 20;
 
-        pendingCardPosition.current = null;
+            if (Math.abs(difference) > 2) {
+                const previousBehavior = document.documentElement.style.scrollBehavior;
+                document.documentElement.style.scrollBehavior = "auto";
+
+                window.scrollTo({
+                    top: Math.max(0, window.scrollY + difference),
+                    left: window.scrollX,
+                    behavior: "auto",
+                });
+
+                document.documentElement.style.scrollBehavior = previousBehavior;
+            }
+        };
+
+        restoreProductCardTop();
+
+        // Recheck after the browser finishes replacing the edit form with
+        // the product card, so browser scroll anchoring cannot leave it lower.
+        const frameId = window.requestAnimationFrame(() => {
+            restoreProductCardTop();
+            pendingCardPosition.current = null;
+            pendingEditScrollPosition.current = null;
+        });
+
+        return () => window.cancelAnimationFrame(frameId);
     }, [editingId, products]);
 
     const [loading, setLoading] = useState(true);
@@ -451,6 +529,13 @@ function CreateProduct() {
 
     const handleEdit = (product) => {
         rememberProductCardPosition(product._id);
+
+        // Save the page position before React replaces ProductCard with
+        // ProductEdit. The replacement changes the card's height substantially.
+        pendingEditScrollPosition.current = {
+            top: window.scrollY,
+            left: window.scrollX,
+        };
 
         setEditingId(product._id);
 

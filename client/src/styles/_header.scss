@@ -1,5 +1,6 @@
 @use "./variables" as *;
 
+/* Shared header surfaces */
 header,
 .site-header,
 .navbar {
@@ -20,6 +21,7 @@ header a:hover,
   text-shadow: 0 0 12px rgba(255, 255, 255, 0.55);
 }
 
+/* Brand and logo */
 .logo,
 .site-logo,
 .brand-name {

@@ -1,6 +1,6 @@
 @use "./variables" as *;
 
-/* Surfplatta och mindre skärmar */
+/* Tablet and smaller screens */
 @media (max-width: 900px) {
   .products-grid,
   .product-grid,
@@ -17,7 +17,7 @@
   }
 }
 
-/* Mobil: en produkt per rad */
+/* Mobile */
 @media (max-width: 600px) {
   .products-grid,
   .product-grid,
@@ -52,7 +52,7 @@
   }
 }
 
-/* Mycket små mobilskärmar */
+/* Very narrow mobile screens */
 @media (max-width: 360px) {
   .products-grid,
   .product-grid,
@@ -67,7 +67,7 @@
   }
 }
 
-/* Tillgänglighet */
+/* Accessibility */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
