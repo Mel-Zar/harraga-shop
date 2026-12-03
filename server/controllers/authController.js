@@ -610,7 +610,10 @@ export const login = async (req, res) => {
 export const refreshToken = async (req, res) => {
     try {
         const token = req.cookies.refreshToken;
-
+        console.log("REFRESH CHECK:", {
+            hasCookie: Boolean(token),
+            hasUserCookie: Boolean(req.cookies),
+        });
         if (!token) {
             return res.status(401).json({
                 message: "No refresh token",
@@ -620,7 +623,7 @@ export const refreshToken = async (req, res) => {
         const decoded = jwt.verify(
             token,
             process.env.JWT_REFRESH_SECRET
-        );
+        ); console.log("REFRESH JWT VERIFIED");
 
         const user = await User.findById(decoded.id);
 
@@ -639,7 +642,11 @@ export const refreshToken = async (req, res) => {
             user.refreshTokens = user.refreshTokens.filter(
                 (savedToken) => savedToken !== token
             );
-
+            console.log("REFRESH REQUEST:", {
+                hasCookies: Boolean(req.cookies),
+                hasRefreshToken: Boolean(req.cookies?.refreshToken),
+                origin: req.headers.origin,
+            });
             await user.save();
 
             res.clearCookie("refreshToken", {
@@ -681,6 +688,12 @@ export const logout = async (
 ) => {
 
     try {
+
+        console.log("========== REFRESH REQUEST ==========");
+        console.log("Cookies received:", Boolean(req.cookies));
+        console.log("Refresh token received:", Boolean(req.cookies?.refreshToken));
+        console.log("Origin:", req.headers.origin);
+        console.log("=====================================");
 
         const token =
             req.cookies.refreshToken;
