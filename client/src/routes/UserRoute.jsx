@@ -1,24 +1,22 @@
+
 import {
     Navigate,
     useLocation,
 } from "react-router-dom";
 
 import {
-    getToken,
-    getUser,
+    isLoggedIn,
+    isAdmin,
 } from "../utils/auth";
 
 function UserRoute({ children }) {
     const location = useLocation();
 
-    const token = getToken();
-    const user = getUser();
-
     // =========================
     // 🔐 NOT LOGGED IN
     // =========================
 
-    if (!token || !user) {
+    if (!isLoggedIn()) {
         return (
             <Navigate
                 to="/login"
@@ -36,10 +34,7 @@ function UserRoute({ children }) {
     // 👑 ADMIN
     // =========================
 
-    if (
-        user.isAdmin === true ||
-        user.isAdmin === "true"
-    ) {
+    if (isAdmin()) {
         return (
             <Navigate
                 to="/admin/dashboard"

@@ -1,3 +1,4 @@
+
 import dotenv from "dotenv";
 dotenv.config();
 
@@ -75,26 +76,16 @@ const normalizeOrigin = (origin) =>
         ? origin.trim().replace(/\/+$/, "")
         : "";
 
-// Läs origins från .env
-const envOrigins = process.env.CORS_ORIGIN
-    ? process.env.CORS_ORIGIN
+const envOrigins = [
+    ...(process.env.CORS_ORIGIN || "")
         .split(",")
-        .map(normalizeOrigin)
-        .filter(Boolean)
-    : [];
+        .map(normalizeOrigin),
 
-// Lägg till frontend-adressen som ger CORS-felet.
-// Den tillåts även om den saknas i .env.
-const requiredFrontendOrigins = [
-    "http://192.168.0.5:5174",
-];
+    normalizeOrigin(process.env.FRONTEND_URL),
+].filter(Boolean);
 
-// Slå ihop origins och ta bort dubletter
 const configuredOrigins = [
-    ...new Set([
-        ...envOrigins,
-        ...requiredFrontendOrigins,
-    ]),
+    ...new Set(envOrigins),
 ];
 
 console.log(
@@ -102,37 +93,32 @@ console.log(
     configuredOrigins
 );
 
-// Kontrollera om origin är tillåten
 const isCorsOriginAllowed = (origin) => {
     if (!origin) {
         return true;
     }
 
-    const normalizedOrigin = normalizeOrigin(origin);
-
-    return configuredOrigins.includes(normalizedOrigin);
+    return configuredOrigins.includes(
+        normalizeOrigin(origin)
+    );
 };
 
-// CORS middleware
+// =========================
+// CORS MIDDLEWARE
+// =========================
 app.use(
     cors({
         origin: (origin, callback) => {
-            // Tillåt anrop utan Origin-header,
-            // exempelvis server-till-server.
             if (!origin) {
                 return callback(null, true);
             }
 
             const normalizedOrigin = normalizeOrigin(origin);
 
-            const isAllowed = configuredOrigins.includes(
-                normalizedOrigin
-            );
-
-            if (!isAllowed) {
+            if (!configuredOrigins.includes(normalizedOrigin)) {
                 console.error(
                     "❌ CORS blocked origin:",
-                    JSON.stringify(origin)
+                    origin
                 );
 
                 console.error(
@@ -143,20 +129,18 @@ app.use(
                 return callback(null, false);
             }
 
-            return callback(null, true);
+            return callback(null, normalizedOrigin);
         },
 
         credentials: true,
-
-        // Behåll manuell OPTIONS-handler nedanför
         preflightContinue: true,
-
         optionsSuccessStatus: 204,
     })
 );
 
-// Hantera preflight uttryckligen efter att CORS
-// har satt sina headers.
+// =========================
+// OPTIONS / PREFLIGHT
+// =========================
 app.use((req, res, next) => {
     if (req.method !== "OPTIONS") {
         return next();
@@ -164,17 +148,10 @@ app.use((req, res, next) => {
 
     const origin = req.headers.origin;
 
-    const isAllowed = isCorsOriginAllowed(origin);
-
-    if (!isAllowed) {
+    if (!isCorsOriginAllowed(origin)) {
         console.error(
             "❌ CORS preflight blocked:",
-            JSON.stringify(origin)
-        );
-
-        console.error(
-            "✅ Allowed CORS origins:",
-            configuredOrigins
+            origin
         );
 
         return res.status(403).json({
@@ -183,7 +160,6 @@ app.use((req, res, next) => {
         });
     }
 
-    // cors-middleware har redan satt CORS-headers.
     return res.sendStatus(204);
 });
 
@@ -416,4 +392,4 @@ app.listen(
 console.log(
     "GOOGLE MAPS KEY LOADED:",
     Boolean(process.env.GOOGLE_MAPS_API_KEY)
-); 
+);

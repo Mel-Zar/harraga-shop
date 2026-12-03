@@ -1,45 +1,24 @@
-import axios from "axios";
+
+import api from "./api";
 
 // =====================================================
-// 🔗 API URL
+// 🔐 AUTH CONFIG
 // =====================================================
 
-const BASE_URL = (
-    import.meta.env.VITE_API_URL ||
-    "http://localhost:5050/api"
-).replace(/\/+$/, "");
-
-// Backendens user-routes ligger under /api/users
-const USERS_API_URL = `${BASE_URL}/users`;
-
-console.log("👤 USERS API:", USERS_API_URL);
-
-// =====================================================
-// 🔐 AUTH HEADERS
-// =====================================================
-
-const authHeaders = (token) => {
-    if (
-        !token ||
-        token === "null" ||
-        token === "undefined"
-    ) {
-        throw new Error(
-            "No authentication token found."
-        );
-    }
-
-    return {
-        headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-        },
-        withCredentials: true,
-    };
-};
+// Behåller stöd för befintliga anrop som skickar med token.
+// Om token saknas får api.js möjlighet att försöka förnya sessionen.
+const authConfig = (token) => ({
+    ...(token && token !== "null" && token !== "undefined"
+        ? {
+            headers: {
+                Authorization: `Bearer ${token}`,
+            },
+        }
+        : {}),
+});
 
 // =====================================================
-// ❌ AXIOS ERROR HELPER
+// ❌ ERROR HELPER
 // =====================================================
 
 const getErrorMessage = (error, fallback) => {
@@ -50,269 +29,180 @@ const getErrorMessage = (error, fallback) => {
     );
 };
 
-// =====================================================
-// 👑 ADMIN - GET ALL USERS
-// =====================================================
-
-export const getUsers = async (token) => {
+const request = async (callback, fallback) => {
     try {
-        const res = await axios.get(
-            USERS_API_URL,
-            authHeaders(token)
-        );
-
+        const res = await callback();
         return res.data;
     } catch (error) {
         throw new Error(
-            getErrorMessage(
-                error,
-                "Failed to fetch users."
-            )
+            getErrorMessage(error, fallback)
         );
     }
 };
 
 // =====================================================
+// 👑 ADMIN - GET ALL USERS
+// =====================================================
+
+export const getUsers = (token) =>
+    request(
+        () => api.get("/users", authConfig(token)),
+        "Failed to fetch users."
+    );
+
+// =====================================================
 // 👑 ADMIN - GET SINGLE USER
 // =====================================================
 
-export const getUserById = async (token, id) => {
+export const getUserById = (token, id) => {
     if (!id) {
         throw new Error("User ID is required.");
     }
 
-    try {
-        const res = await axios.get(
-            `${USERS_API_URL}/${encodeURIComponent(id)}`,
-            authHeaders(token)
-        );
-
-        return res.data;
-    } catch (error) {
-        throw new Error(
-            getErrorMessage(
-                error,
-                "Failed to fetch user."
-            )
-        );
-    }
+    return request(
+        () => api.get(
+            `/users/${encodeURIComponent(id)}`,
+            authConfig(token)
+        ),
+        "Failed to fetch user."
+    );
 };
 
 // =====================================================
 // 👑 ADMIN - UPDATE USER
 // =====================================================
 
-export const updateUser = async (token, id, data) => {
+export const updateUser = (token, id, data) => {
     if (!id) {
         throw new Error("User ID is required.");
     }
 
-    try {
-        const res = await axios.put(
-            `${USERS_API_URL}/${encodeURIComponent(id)}`,
+    return request(
+        () => api.put(
+            `/users/${encodeURIComponent(id)}`,
             data,
-            authHeaders(token)
-        );
-
-        return res.data;
-    } catch (error) {
-        throw new Error(
-            getErrorMessage(
-                error,
-                "Failed to update user."
-            )
-        );
-    }
+            authConfig(token)
+        ),
+        "Failed to update user."
+    );
 };
 
 // =====================================================
 // 👑 ADMIN - DELETE USER
 // =====================================================
 
-export const deleteUser = async (token, id) => {
+export const deleteUser = (token, id) => {
     if (!id) {
         throw new Error("User ID is required.");
     }
 
-    try {
-        const res = await axios.delete(
-            `${USERS_API_URL}/${encodeURIComponent(id)}`,
-            authHeaders(token)
-        );
-
-        return res.data;
-    } catch (error) {
-        throw new Error(
-            getErrorMessage(
-                error,
-                "Failed to delete user."
-            )
-        );
-    }
+    return request(
+        () => api.delete(
+            `/users/${encodeURIComponent(id)}`,
+            authConfig(token)
+        ),
+        "Failed to delete user."
+    );
 };
 
 // =====================================================
 // 👤 GET PROFILE
 // =====================================================
 
-export const getProfile = async (token) => {
-    try {
-        const res = await axios.get(
-            `${USERS_API_URL}/me`,
-            authHeaders(token)
-        );
-
-        return res.data;
-    } catch (error) {
-        throw new Error(
-            getErrorMessage(
-                error,
-                "Failed to fetch profile."
-            )
-        );
-    }
-};
+export const getProfile = (token) =>
+    request(
+        () => api.get("/users/me", authConfig(token)),
+        "Failed to fetch profile."
+    );
 
 // =====================================================
 // 👤 UPDATE PROFILE
 // =====================================================
 
-export const updateProfile = async (token, data) => {
-    try {
-        const res = await axios.put(
-            `${USERS_API_URL}/me`,
+export const updateProfile = (token, data) =>
+    request(
+        () => api.put(
+            "/users/me",
             data,
-            authHeaders(token)
-        );
-
-        return res.data;
-    } catch (error) {
-        throw new Error(
-            getErrorMessage(
-                error,
-                "Failed to update profile."
-            )
-        );
-    }
-};
+            authConfig(token)
+        ),
+        "Failed to update profile."
+    );
 
 // =====================================================
 // 🔐 CHANGE PASSWORD
 // =====================================================
 
-export const changePassword = async (token, data) => {
-    try {
-        const res = await axios.put(
-            `${USERS_API_URL}/change-password`,
+export const changePassword = (token, data) =>
+    request(
+        () => api.put(
+            "/users/change-password",
             data,
-            authHeaders(token)
-        );
-
-        return res.data;
-    } catch (error) {
-        throw new Error(
-            getErrorMessage(
-                error,
-                "Failed to change password."
-            )
-        );
-    }
-};
+            authConfig(token)
+        ),
+        "Failed to change password."
+    );
 
 // =====================================================
 // 📍 GET ADDRESSES
 // =====================================================
 
-export const getAddresses = async (token) => {
-    try {
-        const res = await axios.get(
-            `${USERS_API_URL}/me/addresses`,
-            authHeaders(token)
-        );
-
-        return res.data;
-    } catch (error) {
-        throw new Error(
-            getErrorMessage(
-                error,
-                "Failed to fetch addresses."
-            )
-        );
-    }
-};
+export const getAddresses = (token) =>
+    request(
+        () => api.get(
+            "/users/me/addresses",
+            authConfig(token)
+        ),
+        "Failed to fetch addresses."
+    );
 
 // =====================================================
 // 📍 ADD ADDRESS
 // =====================================================
 
-export const addAddress = async (token, data) => {
-    try {
-        const res = await axios.post(
-            `${USERS_API_URL}/me/addresses`,
+export const addAddress = (token, data) =>
+    request(
+        () => api.post(
+            "/users/me/addresses",
             data,
-            authHeaders(token)
-        );
-
-        return res.data;
-    } catch (error) {
-        throw new Error(
-            getErrorMessage(
-                error,
-                "Failed to add address."
-            )
-        );
-    }
-};
+            authConfig(token)
+        ),
+        "Failed to add address."
+    );
 
 // =====================================================
 // ⭐ SET PRIMARY / DEFAULT ADDRESS
 // =====================================================
 
-export const setDefaultAddress = async (token, id) => {
+export const setDefaultAddress = (token, id) => {
     if (!id) {
         throw new Error("Address ID is required.");
     }
 
-    try {
-        const res = await axios.put(
-            `${USERS_API_URL}/me/addresses/${encodeURIComponent(id)}/default`,
+    return request(
+        () => api.put(
+            `/users/me/addresses/${encodeURIComponent(id)}/default`,
             {},
-            authHeaders(token)
-        );
-
-        return res.data;
-    } catch (error) {
-        throw new Error(
-            getErrorMessage(
-                error,
-                "Failed to set primary address."
-            )
-        );
-    }
+            authConfig(token)
+        ),
+        "Failed to set primary address."
+    );
 };
 
 // =====================================================
 // 📍 DELETE ADDRESS
 // =====================================================
 
-export const deleteAddress = async (token, id) => {
+export const deleteAddress = (token, id) => {
     if (!id) {
         throw new Error("Address ID is required.");
     }
 
-    try {
-        const res = await axios.delete(
-            `${USERS_API_URL}/me/addresses/${encodeURIComponent(id)}`,
-            authHeaders(token)
-        );
-
-        return res.data;
-    } catch (error) {
-        throw new Error(
-            getErrorMessage(
-                error,
-                "Failed to delete address."
-            )
-        );
-    }
+    return request(
+        () => api.delete(
+            `/users/me/addresses/${encodeURIComponent(id)}`,
+            authConfig(token)
+        ),
+        "Failed to delete address."
+    );
 };

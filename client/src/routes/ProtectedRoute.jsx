@@ -1,24 +1,21 @@
+
 import {
     Navigate,
     useLocation,
 } from "react-router-dom";
 
 import {
-    getToken,
-    getUser,
+    isLoggedIn,
 } from "../utils/auth";
 
 function ProtectedRoute({ children }) {
     const location = useLocation();
 
-    const token = getToken();
-    const user = getUser();
-
     // =========================
     // 🔐 NOT LOGGED IN
     // =========================
 
-    if (!token || !user) {
+    if (!isLoggedIn()) {
         return (
             <Navigate
                 to="/login"

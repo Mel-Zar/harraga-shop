@@ -1,22 +1,17 @@
+
+import { saveUser } from "../utils/auth";
+
 // =====================================================
-// API URL
+// API URL - ENV
 // =====================================================
 
-const configuredApiUrl = (
-    import.meta.env.VITE_API_URL ||
-    "http://localhost:5050/api"
-).replace(/\/+$/, "");
+const configuredApiUrl = import.meta.env.VITE_API_URL;
 
-const currentHost =
-    typeof window !== "undefined"
-        ? window.location.hostname
-        : "localhost";
+if (!configuredApiUrl) {
+    throw new Error("VITE_API_URL saknas i .env");
+}
 
-const API_BASE_URL = configuredApiUrl.replace(
-    /^(https?:\/\/)(localhost|127\.0\.0\.1)(?=[:/]|$)/i,
-    `$1${currentHost}`
-);
-
+const API_BASE_URL = configuredApiUrl.replace(/\/+$/, "");
 const API_URL = `${API_BASE_URL}/auth`;
 
 // =====================================================
@@ -115,7 +110,6 @@ export const registerUser = async (userData) => {
         );
     }
 
-    // CAPTCHA måste vara godkänd innan registrering.
     if (
         typeof userData.captchaToken !== "string" ||
         !userData.captchaToken.trim()
@@ -125,7 +119,6 @@ export const registerUser = async (userData) => {
         );
     }
 
-    // Skicka samtliga registreringsfält vidare.
     return postJSON("/register", userData);
 };
 
@@ -136,19 +129,8 @@ export const registerUser = async (userData) => {
 export const loginUser = async (userData) => {
     const data = await postJSON("/login", userData);
 
-    if (data?.accessToken) {
-        localStorage.setItem("token", data.accessToken);
-    }
-
-    if (data?.user) {
-        localStorage.setItem(
-            "user",
-            JSON.stringify(data.user)
-        );
-    }
-
     if (data?.accessToken && data?.user) {
-        window.dispatchEvent(new Event("auth-change"));
+        saveUser(data);
     }
 
     return data;
@@ -217,7 +199,13 @@ export const verifyTwoFactorLogin = async (
         }
     );
 
-    return parseResponse(response);
+    const data = await parseResponse(response);
+
+    if (data?.accessToken && data?.user) {
+        saveUser(data);
+    }
+
+    return data;
 };
 
 // =====================================================
@@ -227,13 +215,16 @@ export const verifyTwoFactorLogin = async (
 export const setupTwoFactorEnrollment = async (
     challengeToken
 ) => {
-    const res = await fetch(`${API_URL}/2fa/enroll-setup`, {
-        method: "POST",
-        headers: {
-            Authorization: `Bearer ${challengeToken}`,
-        },
-        credentials: "include",
-    });
+    const res = await fetch(
+        `${API_URL}/2fa/enroll-setup`,
+        {
+            method: "POST",
+            headers: {
+                Authorization: `Bearer ${challengeToken}`,
+            },
+            credentials: "include",
+        }
+    );
 
     return parseResponse(res);
 };
@@ -246,15 +237,18 @@ export const enableTwoFactorEnrollment = async (
     challengeToken,
     token
 ) => {
-    const res = await fetch(`${API_URL}/2fa/enroll-enable`, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${challengeToken}`,
-        },
-        credentials: "include",
-        body: JSON.stringify({ token }),
-    });
+    const res = await fetch(
+        `${API_URL}/2fa/enroll-enable`,
+        {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${challengeToken}`,
+            },
+            credentials: "include",
+            body: JSON.stringify({ token }),
+        }
+    );
 
     return parseResponse(res);
 };

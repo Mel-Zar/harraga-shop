@@ -1,30 +1,18 @@
-import { getToken, logout } from "../utils/auth";
+import api from "./api";
 
-const API_URL = import.meta.env.VITE_API_URL;
+// =====================================================
+// 🔐 PROTECTED API REQUESTS
+// =====================================================
 
 export const getProtectedData = async () => {
-    const token = getToken();
-
-    if (!token) {
-        throw new Error("No token found. Please login again.");
+    try {
+        const response = await api.get("/protected");
+        return response.data;
+    } catch (error) {
+        throw new Error(
+            error?.response?.data?.message ||
+            error?.message ||
+            "Failed to fetch protected data"
+        );
     }
-
-    const res = await fetch(`${API_URL}/protected`, {
-        headers: {
-            Authorization: `Bearer ${token}`,
-        },
-        credentials: "include",
-    });
-
-    const data = await res.json();
-
-    if (res.status === 401 || res.status === 403) {
-        logout();
-    }
-
-    if (!res.ok) {
-        throw new Error(data.message || "Failed to fetch protected data");
-    }
-
-    return data;
 };

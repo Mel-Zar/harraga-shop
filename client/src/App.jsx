@@ -1,4 +1,5 @@
-import { useEffect, lazy, Suspense } from "react";
+
+import { useEffect, useState, lazy, Suspense } from "react";
 
 import {
   BrowserRouter as Router,
@@ -97,6 +98,16 @@ import UserRoute from "./routes/UserRoute";
 // =====================================================
 
 import { getProtectedData } from "./services/protectedService";
+import api from "./services/api";
+
+// =====================================================
+// AUTH UTILITIES
+// =====================================================
+
+import {
+  updateStoredUser,
+  logout,
+} from "./utils/auth";
 
 // =====================================================
 // LOADING COMPONENT
@@ -124,7 +135,9 @@ function PageLoader() {
 
 function AppLayout() {
   const location = useLocation();
-  const isCaptchaPage = location.pathname === "/register/captcha";
+
+  const isCaptchaPage =
+    location.pathname === "/register/captcha";
 
   return (
     <div className={`app${isCaptchaPage ? " app--captcha" : ""}`}>
@@ -139,12 +152,14 @@ function AppLayout() {
       >
         <Suspense fallback={<PageLoader />}>
           <Routes>
+
             {/* HOME */}
             <Route path="/" element={<Home />} />
 
             {/* AUTH */}
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
+
             <Route
               path="/register/captcha"
               element={<RegisterCaptcha />}
@@ -161,6 +176,7 @@ function AppLayout() {
               path="/forgot-password"
               element={<ForgotPassword />}
             />
+
             <Route
               path="/reset-password/:token"
               element={<ResetPassword />}
@@ -173,18 +189,33 @@ function AppLayout() {
             />
 
             {/* PRODUCTS */}
-            <Route path="/products" element={<Products />} />
-            <Route path="/products/:id" element={<Product />} />
+            <Route
+              path="/products"
+              element={<Products />}
+            />
+
+            <Route
+              path="/products/:id"
+              element={<Product />}
+            />
 
             {/* CART / CHECKOUT */}
-            <Route path="/cart" element={<Cart />} />
-            <Route path="/checkout" element={<Checkout />} />
+            <Route
+              path="/cart"
+              element={<Cart />}
+            />
+
+            <Route
+              path="/checkout"
+              element={<Checkout />}
+            />
 
             {/* PAYMENT */}
             <Route
               path="/payment/success"
               element={<PaymentSuccess />}
             />
+
             <Route
               path="/payment/cancel"
               element={<PaymentCancel />}
@@ -342,6 +373,7 @@ function AppLayout() {
                 </div>
               }
             />
+
           </Routes>
         </Suspense>
       </main>
@@ -352,25 +384,107 @@ function AppLayout() {
 }
 
 // =====================================================
-// APP
+// APP - SESSION INITIALIZATION
 // =====================================================
 
 function App() {
+  const [authChecking, setAuthChecking] = useState(true);
+
   useEffect(() => {
-    const token = localStorage.getItem("token");
+    let mounted = true;
 
-    if (!token || token === "null" || token === "undefined") {
-      return;
-    }
+    const initializeAuth = async () => {
+      const storedToken = localStorage.getItem("token");
 
-    getProtectedData()
-      .then((data) => {
-        console.log("✅ PROTECTED DATA:", data);
-      })
-      .catch((err) => {
-        console.log("❌ PROTECTED ERROR:", err.message);
-      });
+      try {
+        // =====================================
+        // 1. RESTORE SESSION IF TOKEN IS MISSING
+        // =====================================
+
+        if (
+          !storedToken ||
+          storedToken === "null" ||
+          storedToken === "undefined"
+        ) {
+          const refreshResponse = await api.post(
+            "/auth/refresh",
+            {}
+          );
+
+          const newToken =
+            refreshResponse.data?.accessToken;
+
+          if (!newToken) {
+            throw new Error(
+              "Refresh response did not contain an access token."
+            );
+          }
+
+          localStorage.setItem("token", newToken);
+
+          window.dispatchEvent(
+            new Event("auth-change")
+          );
+        }
+
+        // =====================================
+        // 2. VERIFY SESSION AND GET USER
+        // =====================================
+
+        const data = await getProtectedData();
+
+        if (data?.user) {
+          updateStoredUser(data.user);
+        }
+
+        console.log(
+          "✅ AUTH SESSION RESTORED:",
+          Boolean(data?.user)
+        );
+
+      } catch (error) {
+        const status = error?.response?.status;
+
+        // Clear stale authentication only when necessary.
+        // Avoid duplicate logout calls from api.js.
+        if (
+          (status === 401 || status === 403) &&
+          (
+            localStorage.getItem("token") ||
+            localStorage.getItem("user")
+          )
+        ) {
+          logout();
+        }
+
+        console.log(
+          "ℹ️ AUTH SESSION CHECK:",
+          error?.response?.data?.message ||
+          error.message
+        );
+
+
+      } finally {
+        if (mounted) {
+          setAuthChecking(false);
+        }
+      }
+    };
+
+    initializeAuth();
+
+    return () => {
+      mounted = false;
+    };
   }, []);
+
+  // =====================================
+  // WAIT FOR AUTH INITIALIZATION
+  // =====================================
+
+  if (authChecking) {
+    return <PageLoader />;
+  }
 
   return (
     <Router>
