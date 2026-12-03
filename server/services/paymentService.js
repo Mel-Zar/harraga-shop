@@ -205,6 +205,24 @@ export const createStripeCheckoutSession = async ({
         });
     }
 
+    // Include the tax calculated when the order was created.
+    // Without this line item, Stripe would charge less than the
+    // order total shown in Harraga Shop.
+    const tax = Number(order.pricing?.tax);
+
+    if (Number.isFinite(tax) && tax > 0) {
+        lineItems.push({
+            price_data: {
+                currency: "sek",
+                product_data: {
+                    name: "VAT (25%)",
+                },
+                unit_amount: Math.round(tax * 100),
+            },
+            quantity: 1,
+        });
+    }
+
     // =================================================
     // STRIPE SESSION
     // =================================================
@@ -271,6 +289,8 @@ export const createStripeCheckoutSession = async ({
         await stripe.checkout.sessions.create({
             mode: "payment",
 
+            payment_method_types: paymentMethodTypes,
+
             // Disable Managed Payments for this
             // Checkout session.
             managed_payments: {
@@ -296,6 +316,16 @@ export const createStripeCheckoutSession = async ({
 
                 paymentMethod:
                     paymentMethod || "",
+            },
+
+            // Keep the order reference on the PaymentIntent too,
+            // so the payment remains traceable in Stripe Dashboard.
+            payment_intent_data: {
+                metadata: {
+                    orderId: order._id.toString(),
+                    orderNumber: order.orderNumber || "",
+                    paymentMethod: paymentMethod || "",
+                },
             },
 
             success_url:

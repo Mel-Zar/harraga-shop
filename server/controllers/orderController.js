@@ -236,92 +236,48 @@ const decreaseStock = async (
 // RESTORE STOCK
 // =====================================================
 
-const restoreStock = async (
-    order
-) => {
-
-    if (
-        !Array.isArray(
-            order.items
-        ) ||
-        order.items.length === 0
-    ) {
-
-        throw new Error(
-            "Order contains no items"
-        );
-
+const restoreStock = async (order) => {
+    if (!Array.isArray(order?.items) || order.items.length === 0) {
+        throw new Error("Order contains no items");
     }
 
+    // COD stock is deducted when the order is created.
+    // Online stock is deducted only after provider-confirmed payment.
+    // Never add stock back for an unpaid online order.
+    const stockWasDeducted =
+        order.stockDeducted === true ||
+        order.payment?.status === "paid" ||
+        order.payment?.method === "cod";
 
-    for (
-        const item of order.items
-    ) {
+    if (!stockWasDeducted) {
+        return false;
+    }
 
+    for (const item of order.items) {
         if (
             !item.productId ||
-            !mongoose.Types.ObjectId.isValid(
-                item.productId
-            )
+            !mongoose.Types.ObjectId.isValid(item.productId)
         ) {
-
-            throw new Error(
-                "Order contains an invalid product"
-            );
-
+            throw new Error("Order contains an invalid product");
         }
 
-
-        const quantity =
-            Number(
-                item.quantity
-            );
-
-
-        if (
-            !Number.isInteger(
-                quantity
-            ) ||
-            quantity < 1
-        ) {
-
-            throw new Error(
-                "Order contains an invalid quantity"
-            );
-
+        const quantity = Number(item.quantity);
+        if (!Number.isInteger(quantity) || quantity < 1) {
+            throw new Error("Order contains an invalid quantity");
         }
 
-
-        const product =
-            await Product.findById(
-                item.productId
-            );
-
-
-        if (
-            !product
-        ) {
-
+        const product = await Product.findById(item.productId);
+        if (!product) {
             throw new Error(
-                `Product not found while restoring stock: ${item.name ||
-                item.productId
-                }`
+                `Product not found while restoring stock: ${item.name || item.productId}`
             );
-
         }
 
-
-        product.stock =
-            Number(
-                product.stock
-            ) +
-            quantity;
-
-
+        product.stock = Number(product.stock) + quantity;
         await product.save();
-
     }
 
+    return true;
 };
 
 
@@ -715,9 +671,13 @@ export const createOrder = async (
         const {
             items,
             customer,
-            paymentMethod,
-        } =
-            req.body;
+        } = req.body;
+
+        // Support both payload formats used by checkout clients.
+        const paymentMethod =
+            req.body?.payment?.method ||
+            req.body?.paymentMethod ||
+            "cod";
 
 
         // =========================
@@ -1516,10 +1476,18 @@ export const createPayment = async (req, res) => {
             });
         }
 
-        const method =
+        const method = String(
             paymentMethod ||
             order.payment?.method ||
-            "cod";
+            "cod"
+        ).trim().toLowerCase();
+
+        if (!allowedPaymentMethods.includes(method)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid payment method.",
+            });
+        }
 
         console.log("PAYMENT METHOD:", method);
 
@@ -1740,33 +1708,53 @@ export const stripeWebhook = async (
 
 
         if (
-            event.type ===
-            "checkout.session.completed"
+            event.type === "checkout.session.completed" ||
+            event.type === "checkout.session.async_payment_succeeded"
         ) {
 
             const session =
                 event.data.object;
 
-
-            const orderId =
-                session.metadata?.orderId;
-
-
-            if (
-                !orderId
-            ) {
-
-                console.error(
-                    "Stripe session missing orderId metadata"
-                );
-
+            // Do not finalize a Checkout session until Stripe confirms payment.
+            if (session.payment_status !== "paid") {
                 return res.json({
-                    received:
-                        true,
+                    received: true,
+                    paymentPending: true,
                 });
-
             }
 
+
+            // The order ID is stored on the Checkout Session metadata.
+            // client_reference_id is a second, independent fallback.
+            const orderId =
+                session.metadata?.orderId ||
+                session.client_reference_id;
+
+            if (!orderId || !mongoose.Types.ObjectId.isValid(orderId)) {
+                console.error(
+                    "Stripe Checkout session has no valid order reference:",
+                    session.id
+                );
+
+                // Do not acknowledge an event that cannot be matched to an order.
+                // A non-2xx response lets Stripe retry after the issue is fixed.
+                return res.status(500).send("Stripe order reference is missing or invalid");
+            }
+
+            const order = await Order.findById(orderId);
+
+            if (!order) {
+                console.error("Stripe webhook order not found:", orderId);
+                return res.status(500).send("Order not found for Stripe Checkout session");
+            }
+
+            if (
+                order.payment?.stripeSessionId &&
+                order.payment.stripeSessionId !== session.id
+            ) {
+                console.error("Stripe session does not match order:", orderId);
+                return res.status(400).send("Stripe session mismatch");
+            }
 
             const stripePaymentIntentId =
                 typeof session.payment_intent ===
@@ -1796,57 +1784,6 @@ export const stripeWebhook = async (
                 }
 
             );
-
-        }
-
-
-        if (
-            event.type ===
-            "checkout.session.async_payment_succeeded"
-        ) {
-
-            const session =
-                event.data.object;
-
-
-            const orderId =
-                session.metadata?.orderId;
-
-
-            if (
-                orderId
-            ) {
-
-                const stripePaymentIntentId =
-                    typeof session.payment_intent ===
-                        "string"
-                        ? session.payment_intent
-                        : session.payment_intent?.id ||
-                        null;
-
-
-                await finalizePaidOrder(
-
-                    orderId,
-
-                    {
-
-                        provider:
-                            "stripe",
-
-                        providerStatus:
-                            "paid",
-
-                        stripeSessionId:
-                            session.id,
-
-                        stripePaymentIntentId,
-
-                    }
-
-                );
-
-            }
 
         }
 
@@ -2019,40 +1956,38 @@ export const swishCallback = async (
         // VERIFY WITH SWISH
         // =========================
 
-        let swishStatus;
-
-
-        if (
-            order.payment?.swishPaymentId
-        ) {
-
-            try {
-
-                swishStatus =
-                    await getSwishPayment(
-                        order.payment.swishPaymentId
-                    );
-
-            } catch (
-            error
-            ) {
-
-                console.error(
-                    "Failed to verify Swish payment:",
-                    error
-                );
-
-            }
-
+        if (!order.payment?.swishPaymentId) {
+            return res.status(400).json({
+                success: false,
+                message: "Order has no Swish payment ID",
+            });
         }
 
+        let swishStatus;
 
-        const status =
-            String(
-                swishStatus?.data?.status ||
-                callbackData.status ||
-                ""
-            ).toUpperCase();
+        try {
+            // Callback data is only a notification. Payment state must be
+            // confirmed by fetching the payment directly from Swish.
+            swishStatus = await getSwishPayment(
+                order.payment.swishPaymentId
+            );
+        } catch (error) {
+            console.error(
+                "Failed to verify Swish payment:",
+                error
+            );
+
+            return res.status(502).json({
+                success: false,
+                message: "Could not verify payment with Swish",
+            });
+        }
+
+        const status = String(
+            swishStatus?.data?.status ||
+            swishStatus?.status ||
+            ""
+        ).toUpperCase();
 
 
         // =========================
@@ -3339,3 +3274,89 @@ export const cancelMyOrder = async (
     }
 
 };
+
+
+// =====================================================
+// GET STRIPE PAYMENT STATUS BY SESSION ID
+// =====================================================
+
+export const getStripePaymentStatusBySession = async (req, res) => {
+    try {
+        const { sessionId } = req.params;
+
+        if (
+            !sessionId ||
+            !sessionId.startsWith("cs_")
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid Stripe session ID",
+            });
+        }
+
+        // Find the order using the stored Stripe session ID.
+        const order = await Order.findOne({
+            "payment.stripeSessionId": sessionId,
+        });
+
+        if (!order) {
+            return res.status(404).json({
+                success: false,
+                message: "Order not found for this Stripe session",
+            });
+        }
+
+        // Verify payment directly with Stripe.
+        const session = await getStripeCheckoutSession(sessionId);
+
+        // Make sure the returned session matches the stored session.
+        if (session.id !== order.payment.stripeSessionId) {
+            return res.status(400).json({
+                success: false,
+                message: "Stripe session mismatch",
+            });
+        }
+
+        if (session.payment_status === "paid") {
+            if (order.payment.status !== "paid") {
+                const stripePaymentIntentId =
+                    typeof session.payment_intent === "string"
+                        ? session.payment_intent
+                        : session.payment_intent?.id || null;
+
+                await finalizePaidOrder(order._id, {
+                    provider: "stripe",
+                    providerStatus: "paid",
+                    stripeSessionId: session.id,
+                    stripePaymentIntentId,
+                });
+            }
+
+            const updatedOrder = await Order.findById(order._id);
+
+            return res.status(200).json({
+                success: true,
+                paymentStatus: "paid",
+                order: updatedOrder,
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            paymentStatus: order.payment.status,
+            order,
+        });
+
+    } catch (error) {
+        console.error(
+            "GET STRIPE PAYMENT STATUS BY SESSION ERROR:",
+            error
+        );
+
+        return res.status(500).json({
+            success: false,
+            message: "Failed to verify Stripe payment",
+        });
+    }
+};
+

@@ -20,6 +20,8 @@ import {
 
     getPaymentStatus,
 
+    getStripePaymentStatusBySession,
+
 } from "../controllers/orderController.js";
 
 import {
@@ -60,6 +62,20 @@ router.post(
     "/:id/payment",
     optionalAuth,
     createPayment
+);
+
+
+// =====================================================
+// GET STRIPE PAYMENT STATUS BY SESSION ID
+// =====================================================
+// Used by the Stripe success page.
+// Stripe is verified server-side before the order is updated.
+// =====================================================
+
+router.get(
+    "/stripe-session/:sessionId/payment-status",
+    optionalAuth,
+    getStripePaymentStatusBySession
 );
 
 
