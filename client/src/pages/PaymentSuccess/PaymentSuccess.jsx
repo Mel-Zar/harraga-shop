@@ -1,5 +1,4 @@
-
-import { useEffect, useContext, useState } from "react";
+import { useEffect, useContext, useState, useRef } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { toast } from "react-toastify";
 import CartContext from "../../context/CartContext";
@@ -11,6 +10,7 @@ function PaymentSuccess() {
 
     const [paymentStatus, setPaymentStatus] = useState("checking");
     const [orderNumber, setOrderNumber] = useState("");
+    const hasHandledPaidPayment = useRef(false);
 
     useEffect(() => {
         let cancelled = false;
@@ -34,8 +34,12 @@ function PaymentSuccess() {
                     setPaymentStatus("paid");
                     setOrderNumber(response.data.orderNumber || "");
 
-                    clearCart(false);
-                    toast.success("Payment successful! Thank you for your order.");
+                    // Avoid clearing the cart or showing the success message more than once.
+                    if (!hasHandledPaidPayment.current) {
+                        hasHandledPaidPayment.current = true;
+                        clearCart(false);
+                        toast.success("Payment successful! Thank you for your order.");
+                    }
                 } else {
                     setPaymentStatus("pending");
                 }

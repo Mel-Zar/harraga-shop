@@ -615,8 +615,9 @@ export const refreshToken = async (req, res) => {
             hasUserCookie: Boolean(req.cookies),
         });
         if (!token) {
-            return res.status(401).json({
-                message: "No refresh token",
+            return res.status(200).json({
+                authenticated: false,
+                message: "No active session",
             });
         }
 

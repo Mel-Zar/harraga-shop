@@ -1,3 +1,4 @@
+import { formatCurrency } from "../../utils/formatCurrency";
 
 import { useState } from "react";
 import ProductGallery from "../ProductGallery/ProductGallery";
@@ -77,7 +78,7 @@ function ProductListCard({ product }) {
                         PRICE
                     </span>
 
-                    <strong>${product.price}</strong>
+                    <strong>{formatCurrency(product.price)}</strong>
                 </div>
 
                 {/* STOCK */}

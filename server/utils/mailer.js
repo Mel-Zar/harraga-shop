@@ -883,3 +883,50 @@ export const sendOrderCancelledEmail = async (
             }),
     });
 };
+
+
+// =========================
+// RETURN VERIFICATION EMAIL
+// Temporary basic markup.
+// Styling can be moved to a separate template later.
+// =========================
+export const sendReturnVerificationEmail = async (
+    to,
+    verificationUrl,
+    orderNumber
+) => {
+    if (!to || !verificationUrl || !orderNumber) {
+        throw new Error(
+            "Recipient, verification URL and order number are required for return verification"
+        );
+    }
+
+    return sendEmail({
+        to,
+        subject: `Verify your return request #${orderNumber} - Harraga Shop`,
+        html: `
+            <div>
+                <h2>Verify your return request</h2>
+
+                <p>
+                    We received a request to return an order.
+                </p>
+
+                <p>
+                    <strong>Order number:</strong>
+                    ${escapeHtml(orderNumber)}
+                </p>
+
+                <p>
+                    <a href="${escapeHtml(verificationUrl)}">
+                        Verify return request
+                    </a>
+                </p>
+
+                <p>
+                    If you did not request this return, you can ignore this email.
+                </p>
+            </div>
+        `,
+    });
+};

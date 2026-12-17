@@ -1,3 +1,4 @@
+import { formatCurrency } from "../../utils/formatCurrency";
 import { useCart } from "../../context/useCart";
 import { Link } from "react-router-dom";
 import { toast } from "react-toastify";
@@ -270,13 +271,7 @@ function Cart() {
                                     </h3>
 
                                     <p>
-                                        Price: $
-                                        {Number(
-                                            item.price ||
-                                            0
-                                        ).toFixed(
-                                            2
-                                        )}
+                                        Price: {formatCurrency(item.price)}
                                     </p>
 
                                     <p>
@@ -370,10 +365,7 @@ function Cart() {
                             >
 
                                 <strong>
-                                    $
-                                    {subtotal.toFixed(
-                                        2
-                                    )}
+                                    {formatCurrency(subtotal)}
                                 </strong>
 
                             </div>
@@ -408,10 +400,7 @@ function Cart() {
 
 
             <h2>
-                Total: $
-                {totalPrice.toFixed(
-                    2
-                )}
+                Total: {formatCurrency(totalPrice)}
             </h2>
 
 

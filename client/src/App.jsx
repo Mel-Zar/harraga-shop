@@ -56,6 +56,7 @@ const Dashboard = lazy(() => import("./pages/Admin/Dashboard"));
 const Orders = lazy(() => import("./pages/Admin/Orders"));
 const OrderDetail = lazy(() => import("./pages/Admin/OrderDetail"));
 const Users = lazy(() => import("./pages/Admin/Users"));
+const Returns = lazy(() => import("./pages/Admin/Returns"));
 
 // NEWSLETTER ADMIN
 const Newsletter = lazy(() => import("./pages/Admin/Newsletter"));
@@ -329,6 +330,15 @@ function AppLayout() {
             />
 
             <Route
+              path="/admin/returns"
+              element={
+                <AdminRoute>
+                  <Returns />
+                </AdminRoute>
+              }
+            />
+
+            <Route
               path="/admin/users"
               element={
                 <AdminRoute>
@@ -414,7 +424,15 @@ function App() {
           const newToken =
             refreshResponse.data?.accessToken;
 
+          // No active session is a normal logged-out state.
           if (!newToken) {
+            if (refreshResponse.data?.authenticated === false) {
+              if (mounted) {
+                setAuthChecking(false);
+              }
+              return;
+            }
+
             throw new Error(
               "Refresh response did not contain an access token."
             );
@@ -457,12 +475,15 @@ function App() {
           logout();
         }
 
-        console.log(
-          "ℹ️ AUTH SESSION CHECK:",
-          error?.response?.data?.message ||
-          error.message
-        );
-
+        // A missing session is expected when logged out.
+        // Do not print it as an application error.
+        if (status !== 401 && status !== 403) {
+          console.log(
+            "ℹ️ AUTH SESSION CHECK:",
+            error?.response?.data?.message ||
+            error.message
+          );
+        }
 
       } finally {
         if (mounted) {

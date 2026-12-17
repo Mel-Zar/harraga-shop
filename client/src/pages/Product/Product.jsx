@@ -1,3 +1,4 @@
+import { formatCurrency } from "../../utils/formatCurrency";
 
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
@@ -182,7 +183,7 @@ function Product() {
                         </span>
 
                         <span className="product-price__value">
-                            ${product.price}
+                            {formatCurrency(product.price)}
                         </span>
                     </div>
 

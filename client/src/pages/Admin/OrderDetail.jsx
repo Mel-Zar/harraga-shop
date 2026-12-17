@@ -1,3 +1,4 @@
+import { formatCurrency } from "../../utils/formatCurrency";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 
@@ -93,19 +94,6 @@ function OrderDetail() {
 
         fetchOrder();
     }, [id]);
-
-    // =========================
-    // FORMAT PRICE
-    // =========================
-    const formatPrice = (value) => {
-        const number = Number(value);
-
-        if (!Number.isFinite(number)) {
-            return "0.00";
-        }
-
-        return number.toFixed(2);
-    };
 
     // =========================
     // FORMAT STATUS
@@ -747,10 +735,9 @@ function OrderDetail() {
                                                     <strong>
                                                         Price:
                                                     </strong>{" "}
-                                                    {formatPrice(
+                                                    {formatCurrency(
                                                         price
-                                                    )}{" "}
-                                                    kr
+                                                    )}
                                                 </p>
 
                                                 <p
@@ -761,10 +748,9 @@ function OrderDetail() {
                                                     <strong>
                                                         Total:
                                                     </strong>{" "}
-                                                    {formatPrice(
+                                                    {formatCurrency(
                                                         itemTotal
-                                                    )}{" "}
-                                                    kr
+                                                    )}
                                                 </p>
                                             </div>
                                         </div>
@@ -812,10 +798,9 @@ function OrderDetail() {
                     </span>
 
                     <strong>
-                        {formatPrice(
+                        {formatCurrency(
                             order.pricing?.subtotal
-                        )}{" "}
-                        kr
+                        )}
                     </strong>
                 </div>
 
@@ -831,10 +816,9 @@ function OrderDetail() {
                     </span>
 
                     <strong>
-                        {formatPrice(
+                        {formatCurrency(
                             order.pricing?.tax
-                        )}{" "}
-                        kr
+                        )}
                     </strong>
                 </div>
 
@@ -850,10 +834,9 @@ function OrderDetail() {
                     </span>
 
                     <strong>
-                        {formatPrice(
+                        {formatCurrency(
                             order.pricing?.shipping
-                        )}{" "}
-                        kr
+                        )}
                     </strong>
                 </div>
 
@@ -872,10 +855,9 @@ function OrderDetail() {
                     </strong>
 
                     <strong>
-                        {formatPrice(
+                        {formatCurrency(
                             order.pricing?.total
-                        )}{" "}
-                        kr
+                        )}
                     </strong>
                 </div>
             </div>

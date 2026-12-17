@@ -1,3 +1,4 @@
+import { formatCurrency } from "../../utils/formatCurrency";
 import {
     useEffect,
     useState,
@@ -390,34 +391,27 @@ function Checkout() {
     // 💰 PRICING
     // ============================================
 
+    const roundMoney = (value) =>
+        Math.round((Number(value) + Number.EPSILON) * 100) / 100;
+
     const subtotal =
-        cartItems.reduce(
-            (
-                total,
-                item
-            ) =>
-                total +
-                Number(
-                    item.price || 0
-                ) *
-                Number(
-                    item.quantity || 0
-                ),
-            0
+        roundMoney(
+            cartItems.reduce(
+                (
+                    total,
+                    item
+                ) =>
+                    total +
+                    Number(item.price || 0) *
+                    Number(item.quantity || 0),
+                0
+            )
         );
 
-    const tax =
-        subtotal * 0.25;
-
-    const shipping =
-        cartItems.length > 0
-            ? 49
-            : 0;
-
-    const totalPrice =
-        subtotal +
-        tax +
-        shipping;
+    // Product prices are VAT-inclusive. Shipping is also VAT-inclusive.
+    const shipping = cartItems.length > 0 ? 49 : 0;
+    const tax = roundMoney((subtotal + shipping) * 25 / 125);
+    const totalPrice = roundMoney(subtotal + shipping);
 
     // ============================================
     // 📦 TOTAL ITEMS
@@ -981,10 +975,12 @@ function Checkout() {
                 // 🚀 SEND ORDER
                 // ============================================
 
+                const orderResponse =
+                    await createOrder(order);
+
                 const data =
-                    await createOrder(
-                        order
-                    );
+                    orderResponse?.data ||
+                    orderResponse;
 
                 console.log(
                     "ORDER CREATED:",
@@ -1029,11 +1025,15 @@ function Checkout() {
                         );
                     }
 
-                    const paymentData =
+                    const paymentResponse =
                         await createPayment(
                             orderId,
                             paymentMethod
                         );
+
+                    const paymentData =
+                        paymentResponse?.data ||
+                        paymentResponse;
 
                     console.log(
                         "PAYMENT RESPONSE:",
@@ -1099,8 +1099,16 @@ function Checkout() {
                          * confirmation is implemented.
                          */
 
+                        const swishPaymentId =
+                            paymentData.paymentId ||
+                            paymentData.swishPaymentId ||
+                            "";
+
                         navigate(
-                            `/orders/${orderId}`
+                            `/orders/${orderId}?payment=swish${swishPaymentId
+                                ? `&paymentId=${encodeURIComponent(swishPaymentId)}`
+                                : ""
+                            }`
                         );
 
                         return;
@@ -1638,10 +1646,7 @@ function Checkout() {
                                     </h3>
 
                                     <p>
-                                        Price per item: $
-                                        {itemPrice.toFixed(
-                                            2
-                                        )}
+                                        Price per item: {formatCurrency(itemPrice)}
                                     </p>
 
                                     <p>
@@ -1652,10 +1657,7 @@ function Checkout() {
                                     </p>
 
                                     <p>
-                                        Product total: $
-                                        {itemTotal.toFixed(
-                                            2
-                                        )}
+                                        Product total: {formatCurrency(itemTotal)}
                                     </p>
 
                                     <hr />
@@ -1674,33 +1676,21 @@ function Checkout() {
                 </h2>
 
                 <p>
-                    Subtotal: $
-                    {subtotal.toFixed(
-                        2
-                    )}
+                    Subtotal: {formatCurrency(subtotal)}
                 </p>
 
                 <p>
-                    Tax (25%): $
-                    {tax.toFixed(
-                        2
-                    )}
+                    VAT included (25%): {formatCurrency(tax)}
                 </p>
 
                 <p>
-                    Shipping: $
-                    {shipping.toFixed(
-                        2
-                    )}
+                    Shipping (VAT included): {formatCurrency(shipping)}
                 </p>
 
                 <hr />
 
                 <h2>
-                    Total: $
-                    {totalPrice.toFixed(
-                        2
-                    )}
+                    Total: {formatCurrency(totalPrice)}
                 </h2>
 
                 {/* ============================================
@@ -1873,7 +1863,9 @@ function Checkout() {
                         : paymentMethod ===
                             "cod"
                             ? "Place Order"
-                            : "Continue to Payment"}
+                            : paymentMethod === "swish"
+                                ? "Create Swish Payment"
+                                : "Continue to Payment"}
                 </button>
             </form>
         </div>

@@ -1,3 +1,4 @@
+import { formatCurrency } from "../../utils/formatCurrency";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { getAllOrders } from "../../services/orderService";
@@ -301,11 +302,7 @@ function Orders() {
                             <strong>
                                 Total:
                             </strong>{" "}
-                            {
-                                order.pricing
-                                    ?.total
-                            }{" "}
-                            kr
+                            {formatCurrency(order.pricing?.total)}
                         </p>
 
                         <p>

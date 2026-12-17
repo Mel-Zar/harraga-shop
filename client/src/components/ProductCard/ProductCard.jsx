@@ -1,3 +1,4 @@
+import { formatCurrency } from "../../utils/formatCurrency";
 import "./ProductCard.scss";
 
 
@@ -66,7 +67,7 @@ function ProductCard({ product, onEdit, onDelete, isDeleting = false }) {
             return "—";
         }
 
-        return `$${Number(value).toFixed(2)}`;
+        return formatCurrency(value);
     };
 
     const displayValue = (value) => {
